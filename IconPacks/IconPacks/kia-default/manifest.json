@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "kia-default",
+  "name": "Kia Default",
+  "author": "Kia",
+  "version": "1.0.0",
+  "description": "The Stock Kia icons",
+  "compatibility": {
+    "kia": true,
+    "hyundai": false
+  },
+  "license": "kia",
+  "preview": "preview.png"
+}
