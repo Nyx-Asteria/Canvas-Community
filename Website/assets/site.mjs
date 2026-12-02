@@ -27,7 +27,7 @@ function queueSave(){
   if(!ready)return;
   clearTimeout(saveTimer);$("draft-status").textContent=draftDb?"Saving draft…":"Draft storage unavailable; export before closing.";
   if(!draftDb)return;
-  saveTimer=setTimeout(()=>{const state={icons:structuredClone(icons),custom:structuredClone(custom),fields:Object.fromEntries(fields.map(id=>[id,readField(id)])),selected,mode};
+  saveTimer=setTimeout(()=>{const state={icons:structuredClone(icons),custom:structuredClone(custom),fields:Object.fromEntries(fields.map(id=>[id,readField(id)])),selected,mode,hues:{day:Number($("day-hue").value),night:Number($("night-hue").value)}};
     saveChain=saveChain.catch(()=>{}).then(()=>putDraft(state)).then(()=>$("draft-status").textContent="Draft saved in this browser.").catch(()=>$("draft-status").textContent="Draft could not be saved; export before closing.");
   },150)
 }
@@ -86,9 +86,15 @@ function drawEditor(){
   if([...source.options].some(x=>x.value===old))source.value=old;
   updateGeneratedPreview()
 }
-function appearanceOptions(){return Object.fromEntries(["brightness","saturation","contrast"].map(id=>[id,Number($(id).value)]))}
+function appearanceOptions(target=$("variant-target").value){
+  return {...Object.fromEntries(["brightness","saturation","contrast"].map(id=>[id,Number($(id).value)])),hue:Number($(target==="IconDay.png"?"day-hue":"night-hue").value)};
+}
+function updateHueLabels(){
+  for(const id of ["day-hue","night-hue"])$(id+"-value").textContent=$(id).value+"°";
+}
 async function transform(src,variant,options={}){const im=await loadImage(src),c=canvas(policy.width,policy.height),ctx=c.getContext("2d");ctx.drawImage(im,0,0,c.width,c.height);const pixels=ctx.getImageData(0,0,c.width,c.height);pixels.data.set(appearancePixels(pixels.data,variant==="IconDay.png"?"day":"night",options));ctx.putImageData(pixels,0,0);return c.toDataURL("image/png")}
 async function updateGeneratedPreview(){
+  updateHueLabels();
   for(const id of ["brightness","saturation","contrast"])$(id+"-value").textContent=$(id).value+"%";
   const src=chosen()&&artwork(chosen())[$("variant-source").value],el=$("generated-preview");el.replaceChildren();
   const epoch=++previewEpoch,target=$("variant-target").value;
@@ -103,10 +109,12 @@ $("generate").onclick=async()=>{
   }catch(e){report(e)}
 };
 for(const id of ["variant-source","variant-target","brightness","saturation","contrast"])$(id).addEventListener("input",updateGeneratedPreview);
+for(const id of ["day-hue","night-hue"])$(id).addEventListener("input",()=>{updateGeneratedPreview();queueSave()});
 $("variant-target").onchange=()=>{for(const id of ["brightness","saturation","contrast"])$(id).value=100;updateGeneratedPreview()};
 $("bulk-generate").onclick=async()=>{
   if(bulkBusy||exporting||!ready)return;
   const replace=$("bulk-replace").checked;
+  const hues={"IconDay.png":Number($("day-hue").value),"IconNight.png":Number($("night-hue").value)};
   const jobs=apps.flatMap(a=>bulkVariantPlan(artwork(a),replace).map(j=>({...j,key:appKey(a)})));
   if(!jobs.length){$("bulk-status").textContent="No variants to generate. Upload artwork or enable replacement.";return}
   if(replace&&!confirm("Regenerate existing day/night artwork where a separate source is available? Custom variants may be overwritten."))return;
@@ -115,7 +123,7 @@ $("bulk-generate").onclick=async()=>{
     const results=[];
     for(const [i,j] of jobs.entries()){
       $("bulk-status").textContent="Generating "+(i+1)+" / "+jobs.length+"…";
-      results.push({...j,data:await transform(j.source,j.variant)});
+      results.push({...j,data:await transform(j.source,j.variant,{hue:hues[j.variant]})});
     }
     for(const j of results)(icons[j.key]||={})[j.variant]=j.data;
     $("bulk-status").textContent="Generated "+results.length+" variants. Universal artwork unchanged.";queueSave();
@@ -163,7 +171,7 @@ async function exportPack(submission){
 }
 $("export-pack").onclick=()=>exportPack(false);$("export-submission").onclick=()=>exportPack(true);
 $("copy-pr").onclick=async()=>{try{await navigator.clipboard.writeText(prText(metadata()));$("validation").textContent="PR description copied."}catch(e){download(metadata().id+"-PR.md",prText(metadata()),"text/markdown")}};
-$("clear-draft").onclick=()=>{if(bulkBusy)return;if(!confirm("Clear all artwork and metadata from this draft?"))return;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:id==="kia-compact"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";render();queueSave()};
+$("clear-draft").onclick=()=>{if(bulkBusy)return;if(!confirm("Clear all artwork and metadata from this draft?"))return;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:id==="kia-compact"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";$("day-hue").value=0;$("night-hue").value=0;render();queueSave()};
 function drawGallery(kind){
   const isPack=kind==="packs",el=$(isPack?"pack-gallery":"wall-gallery"),query=$(isPack?"pack-search":"wall-search").value.toLowerCase(),brand=isPack?$("pack-brand").value:"all";
   el.replaceChildren();const items=(catalog[kind]||[]).filter(m=>(m.name+" "+m.author+" "+(m.description||"")).toLowerCase().includes(query)&&(!isPack||brand==="all"||m.compatibility?.[brand]));
@@ -176,7 +184,7 @@ async function init(){
     const [factory,mods,p]=await Promise.all([json("Registry/factory-apps.json"),json("Registry/mod-apps.json"),json("Registry/icon-policy.json")]);policy=p;
     categories=Object.fromEntries(factory.categories.map(x=>[x.id,x.name]));categories.mods="Mod applications";
     apps=[...factory.applications.map(a=>({...a,kind:"Factory"})),...mods.applications.map(a=>({...a,kind:"Mods"}))];
-    try{draftDb=await openDraft();const d=await getDraft();if(d){custom=(d.custom||[]).filter(a=>a.kind==="Mods"&&safePackage(a.id)&&typeof a.name==="string"&&!apps.some(x=>appKey(x).toLowerCase()===appKey(a).toLowerCase()));apps.push(...custom);icons=d.icons||{};for(const id of fields)if(Object.hasOwn(d.fields||{},id))writeField(id,d.fields[id]);selected=d.selected;mode=["kia","day","night"].includes(d.mode)?d.mode:"kia";$("draft-status").textContent="Draft restored from this browser."}}catch(e){$("draft-status").textContent="Draft storage unavailable; export before closing."}
+    try{draftDb=await openDraft();const d=await getDraft();if(d){custom=(d.custom||[]).filter(a=>a.kind==="Mods"&&safePackage(a.id)&&typeof a.name==="string"&&!apps.some(x=>appKey(x).toLowerCase()===appKey(a).toLowerCase()));apps.push(...custom);icons=d.icons||{};for(const id of fields)if(Object.hasOwn(d.fields||{},id))writeField(id,d.fields[id]);for(const [key,id] of [["day","day-hue"],["night","night-hue"]])if(Number.isFinite(d.hues?.[key]))$(id).value=Math.max(-180,Math.min(180,d.hues[key]));selected=d.selected;mode=["kia","day","night"].includes(d.mode)?d.mode:"kia";$("draft-status").textContent="Draft restored from this browser."}}catch(e){$("draft-status").textContent="Draft storage unavailable; export before closing."}
     if(!chosen())selected=apps[0]?appKey(apps[0]):"";ready=true;render();
   }catch(e){report(e)}
   try{catalog=await json("catalog.json");drawGallery("packs");drawGallery("wallpapers")}catch(e){for(const id of ["pack-gallery","wall-gallery"])$(id).replaceChildren(make("p","empty","Catalog unavailable. The generated site must be served over HTTP. "))}

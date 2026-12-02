@@ -65,13 +65,25 @@ export function zipStore(entries) {
 const linear=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
 export const luminance=(r,g,b)=>.2126*linear(r)+.7152*linear(g)+.0722*linear(b);
 const clamp=x=>Math.max(0,Math.min(255,x));
+// Rotate HSV hue while preserving chroma/value. Neutral pixels remain neutral.
+export function rotateHue(rgb,degrees=0){
+  if(!Number.isFinite(degrees))throw Error("Invalid hue");
+  const shift=((degrees%360)+360)%360;
+  if(!shift)return [...rgb];
+  const [r,g,b]=rgb.map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),c=max-min;
+  if(!c)return [...rgb];
+  let h=max===r?((g-b)/c)%6:max===g?(b-r)/c+2:(r-g)/c+4;
+  h=((h+shift/60)%6+6)%6;
+  const x=c*(1-Math.abs(h%2-1)),m=max-c;
+  return [[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h)].map(v=>(v+m)*255);
+}
 export function appearancePixels(data,target,options={}){
   if(!["day","night"].includes(target))throw Error("Invalid appearance");
   const brightness=(options.brightness??100)/100,saturation=(options.saturation??100)/100,contrast=(options.contrast??100)/100;
   const out=new Uint8ClampedArray(data),day=target==="day",limit=day ? .13 : .30;
   for(let i=0;i<out.length;i+=4){
     if(!out[i+3])continue;
-    let rgb=[out[i],out[i+1],out[i+2]],gray=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+    let rgb=rotateHue([out[i],out[i+1],out[i+2]],options.hue??0),gray=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
     rgb=rgb.map(v=>clamp(((gray+(v-gray)*saturation)*brightness-127.5)*contrast+127.5));
     const y=luminance(...rgb);
     if(day?y>limit:y<limit){

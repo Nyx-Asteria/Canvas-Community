@@ -5,3 +5,5 @@ Initial implementation: 46 factory candidates and seven legacy mod targets from 
 Existing ZIP import, bulk filename mapping and final device-specific mapping/disabled styling are not implemented. Browser tests and actual Canvas installation validation pending. Built-in packs use the same exported pack ZIP.
 
 Whole-pack generation creates missing day/night variants in one click; optional explicit replacement can regenerate earlier variants. Contrast-aware RGBA conversion preserves alpha and uses different luminance targets for light and dark backgrounds. Kia-only compact export defaults to one resolved Icon.png per app without deleting the draft variants. The PR bundle contains the three gallery files plus a separate PR description. Existing draft storage remains unchanged.
+
+Independent day and night hue controls (-180° to +180°, default 0°) apply to both single-icon previews/generation and whole-pack generation. Hue preferences are saved in the existing local draft; source/universal artwork is unchanged.

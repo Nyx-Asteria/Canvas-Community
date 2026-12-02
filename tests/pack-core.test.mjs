@@ -50,3 +50,18 @@ test("Kia compact export keeps resolved artwork only without editing draft",()=>
   assert.deepEqual(exportVariants({"IconNight.png":"night"},true,policy),{"Icon.png":"night"});
   assert.deepEqual(exportVariants(v,false,policy),v);
 });
+
+import {rotateHue} from "../Website/studio/pack-core.mjs";
+test("hue rotation preserves neutral colors, wraps, and rotates primaries",()=>{
+  const close=(a,b)=>a.forEach((v,i)=>assert.ok(Math.abs(v-b[i])<.00001));
+  close(rotateHue([255,0,0],120),[0,255,0]);close(rotateHue([255,0,0],-120),[0,0,255]);
+  close(rotateHue([255,0,0],360),[255,0,0]);close(rotateHue([60,60,60],90),[60,60,60]);
+  close(rotateHue([22,100,200],0),[22,100,200]);
+});
+test("appearance hue shifts are contrast-aware and preserve alpha",()=>{
+  const source=new Uint8ClampedArray([255,0,0,123,4,5,6,0]);
+  const day=appearancePixels(source,"day",{hue:120}),night=appearancePixels(source,"night",{hue:-120});
+  assert.ok(day[1]>day[0]&&day[1]>day[2]);assert.ok(night[2]>night[0]&&night[2]>night[1]);
+  assert.ok(luminance(...day.slice(0,3))<=.135);assert.ok(luminance(...night.slice(0,3))>=.295);
+  assert.equal(day[3],123);assert.equal(night[3],123);assert.deepEqual(day.slice(4),source.slice(4));
+});

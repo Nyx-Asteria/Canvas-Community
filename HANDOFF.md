@@ -1,3 +1,9 @@
+## 2026-12-02 — independent appearance hue controls
+
+Added separate day/night hue sliders, HSV hue rotation before contrast-aware luminance adjustment, live selected-icon preview and whole-pack generation using a snapshot of both hue settings. Defaults 0°, no changes to universal artwork, alpha or export contract. Existing IndexedDB drafts remain compatible and save hue settings; clearing draft resets both. Added hue rotation, contrast and alpha regression tests. CI/live deployment pending verification.
+
+---
+
 ## 2026-12-01 — whole-pack variant generation and first submission workflow
 
 Owner observed weak day/night differentiation in live builder and requested one-click pre-generation. Replaced cosmetic filter presets with contrast-aware RGBA transforms (preserve alpha; darken high-luminance day pixels, brighten low-luminance night pixels). Added actual generated pixel preview, bulk generate missing day/night variants with explicit replacement option, and Kia-only compact export (default, one resolved Icon.png per app, draft unchanged). PR bundle now reveals next-step instructions. Existing IndexedDB name and saved artwork retained. Added regression tests for luminance, alpha, bulk planning and compact export. CI/browser verification pending; no artwork submitted, no Canvas changes. Full GitHub PR creation still requires user action or an authenticated connector with actual exported files.
