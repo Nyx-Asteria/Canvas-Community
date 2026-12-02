@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {alphaBounds,fitGlyph,renderVariants,TILE} from "../Website/studio/icon-core.mjs";
+const p=new Uint8ClampedArray(TILE*TILE*4);
+for(let y=10;y<30;y++)for(let x=20;x<60;x++)p.set([100,150,200,255],(y*TILE+x)*4);
+assert.deepEqual(alphaBounds(p,TILE,TILE),{x:20,y:10,width:40,height:20});
+assert.deepEqual(fitGlyph(alphaBounds(p,TILE,TILE)),{x:7,y:28,width:84,height:42});
+assert.throws(()=>alphaBounds(new Uint8ClampedArray(4),1,1));
+const original=renderVariants(p);assert.deepEqual(original["icon.png"],p);assert.equal(Object.keys(original).length,2);
+const h=renderVariants(p,{style:"hyundai",count:4});assert.equal(Object.keys(h).length,4);
+assert.deepEqual(Array.from(h["icon.png"].slice((10*TILE+20)*4,(10*TILE+20)*4+4)),[35,228,197,255]);
+assert.equal(h["icon_disabled.png"][(10*TILE+20)*4+3],64);
+assert.equal(h["icon_night.png"][(10*TILE+20)*4+3],255);
+assert.notDeepEqual(renderVariants(p,{style:"hyundai",angle:90})["icon.png"],h["icon.png"]);
+console.log("Icon core tests passed");
