@@ -1,0 +1,39 @@
+# Canvas Community
+
+**Make your dashboard yours.**
+
+The community home for [Canvas](https://github.com/Nyx-Asteria/Canvas): discover, create, preview and share icon packs and wallpapers for Hyundai and Kia infotainment systems.
+
+> Foundation in development. The pack specification is a draft, not an installable-format compatibility guarantee. No community downloads or live website have been published yet.
+
+## Explore the project
+
+| Directory | Purpose |
+| --- | --- |
+| [IconPacks](IconPacks/) | Downloadable icon pack ZIPs, manifests and previews |
+| [Wallpapers](Wallpapers/) | Wallpaper images and metadata |
+| [Registry](Registry/) | Versioned application identifiers and draft schemas |
+| [Website](Website/) | Static community website and browser-based Pack Studio |
+| [Documentation](Documentation/) | Format and submission guides |
+
+## Our direction
+
+- One universal icon per app is enough; day and night alternatives are optional.
+- Canvas generates disabled artwork at runtime.
+- Partial packs are welcome; omitted apps retain their original artwork.
+- We recommend customizing mod icons alongside factory apps for a consistent launcher.
+- Pack Studio will offer graphical uploads, launcher previews, appearance variant generation, validation and ZIP/PR export.
+- Community submissions will use GitHub pull requests and automated validation. No backend or account system is required.
+
+## Development stages
+
+1. Repository foundation and shared specification.
+2. Static GitHub Pages website, galleries and generated catalog.
+3. Pack Studio: uploads, existing pack imports and previews.
+4. Appearance generation, sizing and validation.
+5. ZIP export, PR templates and automated submission checks.
+6. Optional in-car catalog integration after compatibility and safety validation.
+
+Read the [contribution guide](CONTRIBUTING.md) before submitting anything. Only publish artwork that you have permission to redistribute. Private firmware captures, OEM resource dumps, signing material and vehicle logs do not belong here.
+
+Canvas runtime and community website are separate projects. Changes to the draft format must be coordinated with Canvas before a stable schema is declared.
