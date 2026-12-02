@@ -1,3 +1,4 @@
+import {setupIconStudio} from "../studio/icon-browser.mjs";
 import {resolveIcon,validateManifest,iconPath,pngDimensions,zipStore,slugify,safePackage,appearancePixels,bulkVariantPlan,exportVariants,adjustmentDefaults,restoreAppearancePresets} from "../studio/pack-core.mjs";
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
@@ -17,20 +18,21 @@ const image=(src,cls,alt="")=>{const el=make("img",cls);el.src=src;el.alt=alt;re
 const emptyArt=(name,cls)=>make("span",cls+" blank",name.slice(0,2).toUpperCase());
 function setError(msg){$("studio-error").textContent=msg||"";$("studio-error").hidden=!msg}
 function report(err){setError(err instanceof Error?err.message:String(err))}
-function route(){const name=location.hash.slice(1);const page=["home","packs","wallpapers","studio","developers"].includes(name)?name:"home";document.querySelectorAll(".page").forEach(el=>el.hidden=el.id!==page);document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+page)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0)}
+function route(){const name=location.hash.slice(1);const page=["home","packs","wallpapers","studio","icon-studio","developers"].includes(name)?name:"home";document.querySelectorAll(".page").forEach(el=>el.hidden=el.id!==page);document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+page)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);route();
 function openDraft(){
   return new Promise((resolve,reject)=>{const req=indexedDB.open("canvas-community",1);req.onupgradeneeded=()=>req.result.createObjectStore("draft");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
 }
 function getDraft(){return new Promise((resolve,reject)=>{const req=draftDb.transaction("draft").objectStore("draft").get("current");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function putDraft(value){return new Promise((resolve,reject)=>{const tx=draftDb.transaction("draft","readwrite");tx.objectStore("draft").put(value,"current");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Draft save aborted"))})}
-function queueSave(){
+function queueSave(immediate=false){
   if(!ready)return;
   clearTimeout(saveTimer);$("draft-status").textContent=draftDb?"Saving draft…":"Draft storage unavailable; export before closing.";
   if(!draftDb)return;
-  saveTimer=setTimeout(()=>{const state={icons:structuredClone(icons),custom:structuredClone(custom),fields:Object.fromEntries(fields.map(id=>[id,readField(id)])),selected,mode,presets:structuredClone(presets)};
+  const persist=()=>{const state={icons:structuredClone(icons),custom:structuredClone(custom),fields:Object.fromEntries(fields.map(id=>[id,readField(id)])),selected,mode,presets:structuredClone(presets)};
     saveChain=saveChain.catch(()=>{}).then(()=>putDraft(state)).then(()=>$("draft-status").textContent="Draft saved in this browser.").catch(()=>$("draft-status").textContent="Draft could not be saved; export before closing.");
-  },150)
+  };
+  if(immediate===true)persist();else saveTimer=setTimeout(persist,150);
 }
 function selectApp(key){if(bulkBusy)return;selected=key;render();queueSave()}
 function drawLibrary(){
@@ -141,7 +143,7 @@ $("bulk-generate").onclick=async()=>{
   const jobs=apps.flatMap(a=>bulkVariantPlan(artwork(a),replace).map(j=>({...j,key:appKey(a)})));
   if(!jobs.length){$("bulk-status").textContent="No variants to generate. Upload artwork or enable replacement.";return}
   if(replace&&!confirm("Regenerate existing day/night artwork where a separate source is available? Custom variants may be overwritten."))return;
-  bulkBusy=true;setError("");drawCoverage();$("variant-slots").inert=true;$("generate").disabled=true;$("clear-draft").disabled=true;
+  bulkBusy=true;setError("");drawCoverage();syncIconApplications(apps,transferAvailable);$("variant-slots").inert=true;$("generate").disabled=true;$("clear-draft").disabled=true;
   try{
     const results=[];
     for(const [i,j] of jobs.entries()){
@@ -169,7 +171,30 @@ function drawCoverage(){
   const e=errors();$("validation").textContent=e.length?e.join(" "):"Valid partial or complete pack. Ready to export.";
   for(const id of ["export-pack","export-submission","copy-pr"])$(id).disabled=exporting||bulkBusy||!!e.length;
 }
-function render(){if(!policy)return;drawLibrary();drawLauncher();drawEditor();drawCoverage()}
+function render(){if(!policy)return;drawLibrary();drawLauncher();drawEditor();drawCoverage();syncIconApplications(apps,transferAvailable)}
+function transferAvailable(){return ready&&!bulkBusy&&!exporting}
+const syncIconApplications=setupIconStudio({$,canvas,loadImage,zipStore,bytes,download,requestTransfer(key,generated){
+  const target=apps.find(app=>appKey(app)===key);
+  if(!target||!transferAvailable())return false;
+  const updates={"Icon.png":generated["icon.png"]};
+  if(generated["icon_night.png"]){
+    updates["IconDay.png"]=generated["icon.png"];
+    updates["IconNight.png"]=generated["icon_night.png"];
+  }
+  const existing=artwork(target);
+  const replacements=Object.keys(updates).filter(name=>Object.hasOwn(existing,name));
+  if(replacements.length&&!confirm("Replace "+replacements.join(", ")+" for "+target.name+"? Other artwork and pack details will stay unchanged."))return false;
+  icons[key]={...existing,...updates};
+  selected=key;
+  $("app-filter").value="all";
+  $("app-search").value="";
+  $("preview-adjustments").checked=false;
+  const status=$("studio-transfer-status");
+  status.textContent="Added "+Object.keys(updates).join(", ")+" for "+target.name+".";
+  status.hidden=false;
+  render();queueSave(true);location.hash="studio";
+  return true;
+}});
 $("app-search").oninput=drawLibrary;$("app-filter").onchange=()=>{drawLibrary();drawLauncher()};$("disabled-preview").onchange=drawLauncher;
 for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{mode=b.dataset.mode;if(mode!=="kia"){$("variant-target").value=mode==="day"?"IconDay.png":"IconNight.png";syncAdjustmentControls()}render();queueSave()};
 for(const id of fields)$(id).addEventListener("input",()=>{if(id==="pack-name"&&(!$("pack-id").value||$("pack-id").dataset.auto==="yes")){$("pack-id").value=slugify($("pack-name").value);$("pack-id").dataset.auto="yes"}if(id==="pack-id")$("pack-id").dataset.auto="no";drawCoverage();queueSave()});
@@ -184,17 +209,17 @@ async function makePreview(manifest,items,appearance){
 function prText(m){return "## Icon pack submission\n\n- Name: "+m.name+"\n- Version: "+m.version+"\n- Creator: "+m.author+"\n- License: "+m.license+"\n- Intended compatibility: "+[m.compatibility.kia?"Kia":"",m.compatibility.hyundai?"Hyundai":""].filter(Boolean).join(", ")+"\n- Coverage: "+coverage()+" applications, "+iconCount()+" PNG variants\n- Description: "+m.description+"\n\n## Testing\nGenerated with Canvas Community Pack Studio. Runtime vehicle compatibility not verified.\n\n## Checklist\n- [x] Authorized artwork\n- [x] 99 × 99 PNG replacement icons\n- [x] Matching external and embedded manifests\n- [ ] Maintainer review\n"}
 function download(name,data,type="application/zip"){const u=URL.createObjectURL(new Blob([data],{type})),a=make("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 async function exportPack(submission){
-  if(exporting||bulkBusy||errors().length)return;exporting=true;drawCoverage();setError("");
+  if(exporting||bulkBusy||errors().length)return;exporting=true;drawCoverage();syncIconApplications(apps,transferAvailable);setError("");
   try{const m=metadata(),items=apps.filter(a=>Object.keys(artwork(a)).length),manifest=JSON.stringify(m,null,2)+"\n",entries=[{name:"manifest.json",data:manifest}];
     for(const a of items)for(const [variant,src] of Object.entries(exportArt(a))){const data=bytes(src),dim=pngDimensions(data);if(dim.width!==policy.width||dim.height!==policy.height)throw Error(a.name+" has invalid icon dimensions.");entries.push({name:iconPath(a,variant,policy),data})}
     const preview=await makePreview(m,items,m.compatibility.kia?"kia":mode==="day"?"day":"night");entries.push({name:"preview.png",data:preview});const pack=zipStore(entries);
     if(submission){const root="IconPacks/"+m.id+"/";download(m.id+"-submission.zip",zipStore([{name:root+m.id+".zip",data:pack},{name:root+"manifest.json",data:manifest},{name:root+"preview.png",data:preview},{name:"PR_DESCRIPTION.md",data:prText(m)}]));$("submission-next").hidden=false}
     else download(m.id+".zip",pack);
-  }catch(e){report(e)}finally{exporting=false;drawCoverage()}
+  }catch(e){report(e)}finally{exporting=false;drawCoverage();syncIconApplications(apps,transferAvailable)}
 }
 $("export-pack").onclick=()=>exportPack(false);$("export-submission").onclick=()=>exportPack(true);
 $("copy-pr").onclick=async()=>{try{await navigator.clipboard.writeText(prText(metadata()));$("validation").textContent="PR description copied."}catch(e){download(metadata().id+"-PR.md",prText(metadata()),"text/markdown")}};
-$("clear-draft").onclick=()=>{if(bulkBusy)return;if(!confirm("Clear all artwork and metadata from this draft?"))return;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:id==="kia-compact"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";presets=restoreAppearancePresets();$("preview-adjustments").checked=false;syncAdjustmentControls();render();queueSave()};
+$("clear-draft").onclick=()=>{if(bulkBusy)return;if(!confirm("Clear all artwork and metadata from this draft?"))return;$("studio-transfer-status").hidden=true;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:id==="kia-compact"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";presets=restoreAppearancePresets();$("preview-adjustments").checked=false;syncAdjustmentControls();render();queueSave()};
 function drawGallery(kind){
   const isPack=kind==="packs",el=$(isPack?"pack-gallery":"wall-gallery"),query=$(isPack?"pack-search":"wall-search").value.toLowerCase(),brand=isPack?$("pack-brand").value:"all";
   el.replaceChildren();const items=(catalog[kind]||[]).filter(m=>(m.name+" "+m.author+" "+(m.description||"")).toLowerCase().includes(query)&&(!isPack||brand==="all"||m.compatibility?.[brand]));

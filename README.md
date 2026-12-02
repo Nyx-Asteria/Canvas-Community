@@ -10,6 +10,12 @@ The community home for [Canvas](https://github.com/Nyx-Asteria/Canvas): discover
 
 After GitHub Pages is enabled for GitHub Actions, the intended URL is https://nyx-asteria.github.io/Canvas-Community/. To run locally, use `python tools/build_site.py` followed by `python -m http.server 8000 --directory _site`, then open http://localhost:8000/#studio. The output directory must be absent before rebuilding.
 
+## Try Icon Studio
+
+On the `icon-studio` branch, open `#icon-studio` in the local site. Choose a transparent PNG or SVG, pick Original, Kia-inspired or Hyundai-inspired styling, then download individual 99 × 99 PNGs or a ZIP. Original keeps the source colors by default; open Advanced to recolor or resize the glyph. Rotation is available for all gradient styles.
+
+**Add to Pack Studio** asks you which application to update and confirms before replacing existing artwork. Two-PNG mode adds a universal icon; four-PNG mode adds universal, day and night icons. Disabled PNGs are standalone downloads only, because Canvas generates disabled artwork at runtime.
+
 ## Explore the project
 
 | Directory | Purpose |

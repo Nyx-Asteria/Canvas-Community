@@ -14,8 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/pack-core.test.mjs
+      - run: node --test tests/*.test.mjs
       - run: node --check Website/assets/site.mjs
+      - run: node --check Website/studio/icon-browser.mjs
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
       - run: python3 tools/build_site.py
       - uses: actions/upload-pages-artifact@v3

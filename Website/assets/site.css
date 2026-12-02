@@ -5,3 +5,9 @@
 .hue-controls>label{flex:1;min-width:140px}.hue-controls output{float:right}.hue-controls input[type=range]{accent-color:var(--accent)}
 
 #hue{width:100%;background:linear-gradient(90deg,#00d5df,#4858ee,#d848db,#e84848,#e5cb44,#39c567,#00d5df);border-radius:8px}#adjustment-mode{margin:0}#preview-mode-label{white-space:nowrap;font-size:12px}
+
+.icon-studio-layout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,1.65fr);gap:16px;align-items:start;max-width:1120px}
+.icon-fields>label{flex:1;min-width:85px}.icon-studio-layout summary{cursor:pointer;color:var(--accent);font-size:13px;padding:9px 0}.icon-studio-layout output{float:right}
+.icon-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px;margin-bottom:14px}
+.icon-previews .slot-art{flex:none}.icon-previews .slot{justify-content:space-between}.icon-previews .slot .button{margin-top:4px}
+@media(max-width:740px){.icon-studio-layout{grid-template-columns:1fr}}

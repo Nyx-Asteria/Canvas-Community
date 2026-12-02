@@ -8,7 +8,7 @@
 <script type="module" src="assets/site.mjs"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>Canvas <b>Community</b></span></a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#packs">Icon packs</a><a href="#wallpapers">Wallpapers</a><a href="#studio">Pack Studio</a><a href="#developers">Developers</a></nav><a class="repo" href="https://github.com/Nyx-Asteria/Canvas-Community">GitHub ↗</a></header>
+<header class="top"><a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>Canvas <b>Community</b></span></a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#packs">Icon packs</a><a href="#wallpapers">Wallpapers</a><a href="#studio">Pack Studio</a><a href="#icon-studio">Icon Studio</a><a href="#developers">Developers</a></nav><a class="repo" href="https://github.com/Nyx-Asteria/Canvas-Community">GitHub ↗</a></header>
 <main>
 <section id="home" class="page">
 <div class="hero"><div><p class="eyebrow">YOUR DASHBOARD. YOUR STYLE.</p><h1>Make your dashboard <em>yours.</em></h1><p class="lead">Discover, create and share icon packs for Hyundai and Kia. One icon or the entire launcher — it's up to you.</p><div class="actions"><a class="button primary" href="#studio">Open Pack Studio</a><a class="button" href="#packs">Explore packs</a></div></div><div class="hero-art" aria-hidden="true"><img src="assets/logo.svg" alt=""><div class="art-ring"></div></div></div>
@@ -19,6 +19,7 @@
 <section id="wallpapers" class="page" hidden><p class="eyebrow">COMMUNITY GALLERY</p><h1>Wallpapers</h1><p class="lead">Find artwork for your display. Device compatibility remains under review.</p><div class="toolbar"><label>Search <input id="wall-search" type="search" placeholder="Name or creator"></label></div><div id="wall-gallery" class="gallery"></div></section>
 <section id="studio" class="page" hidden>
 <div class="section-top"><div><p class="eyebrow">CREATE / PREVIEW / EXPORT</p><h1>Pack Studio</h1><p class="lead">Every exported icon is 99 × 99 PNG. Upload one or customize the entire collection.</p></div><span class="pill">Development preview</span></div>
+<p id="studio-transfer-status" class="notice" role="status" hidden></p>
 <div id="studio-error" class="notice" role="alert" hidden></div>
 <div class="studio-layout">
 <aside class="panel library"><div class="panel-heading"><h2>Applications</h2><span id="library-count"></span></div><label class="sr-only" for="app-search">Search applications</label><input id="app-search" type="search" placeholder="Find an application"><label class="sr-only" for="app-filter">Filter applications</label><select id="app-filter"><option value="baseline" selected>Default pack baseline (39)</option><option value="all">All applications</option><option value="extra">Extra factory candidates</option><option value="Factory">Factory apps</option><option value="Mods">Mod apps</option><option value="customized">Customized</option></select><div id="app-list" class="app-list"></div><details><summary>Add another mod</summary><label>Registered package name<input id="custom-id" placeholder="com.example.app"></label><label>Display name<input id="custom-name" placeholder="My mod"></label><button id="add-mod" class="button">Add mod</button></details></aside>
@@ -28,6 +29,49 @@
 </div>
 <aside class="panel metadata"><div class="panel-heading"><h2>Pack details</h2></div><div class="coverage"><strong id="coverage">0 / 55</strong><progress id="coverage-bar" value="0" max="55"></progress><span id="coverage-note" class="hint">Add at least one icon.</span></div><label>Pack name<input id="pack-name" maxlength="100" placeholder="Neon"></label><label>Pack ID<input id="pack-id" maxlength="80" placeholder="neon"></label><label>Creator<input id="author" maxlength="100" placeholder="Your name"></label><label>Version<input id="version" maxlength="80" value="1.0.0"></label><label>License<input id="license" maxlength="120" placeholder="e.g. CC-BY-4.0"></label><label>Description<textarea id="description" maxlength="2000" rows="3" placeholder="Describe your artwork"></textarea></label><fieldset><legend>Intended compatibility</legend><label class="check"><input type="checkbox" id="compat-kia" checked> Kia</label><label class="check"><input type="checkbox" id="compat-hyundai"> Hyundai</label></fieldset><label class="check"><input id="kia-compact" type="checkbox" checked> Kia-only export: one universal PNG per app (keeps draft variants)</label><label class="check"><input id="rights" type="checkbox"> I have permission to redistribute all included artwork.</label><p id="validation" class="hint" role="status"></p><button id="export-pack" class="button primary" disabled>Download pack ZIP</button><button id="export-submission" class="button" disabled>Download PR bundle</button><button id="copy-pr" class="button" disabled>Copy PR description</button><p class="hint">For built-in packs, use the same pack ZIP. Submission bundle includes gallery files and PR instructions.</p><div id="submission-next" class="notice" hidden><b>Submit your pack</b><p>Extract the submission ZIP. Upload the three files inside its IconPacks folder to the matching repository path on a new branch. Do not commit PR_DESCRIPTION.md; paste it into the PR.</p><a href="https://github.com/Nyx-Asteria/Canvas-Community/tree/main/IconPacks" target="_blank" rel="noopener">Open IconPacks on GitHub ↗</a></div><div class="draft"><p id="draft-status" role="status">Draft stays in this browser.</p><button id="clear-draft" class="text-button">Clear draft</button></div></aside>
 </div>
+</section>
+<section id="icon-studio" class="page" hidden>
+<div class="section-top"><div><p class="eyebrow">CREATE / STYLE / EXPORT</p><h1>Icon Studio</h1><p class="lead">Turn one glyph into transparent 99 × 99 icons. Download them or send them straight to your Pack Studio draft.</p></div></div>
+<p id="icon-error" class="notice" role="alert" hidden></p>
+<div class="icon-studio-layout">
+<div class="panel">
+<h2>Artwork</h2>
+<label>PNG or SVG <input id="icon-source" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
+<p class="hint">Transparent artwork works best. Empty space is trimmed before the glyph is centered. Files stay in this browser.</p>
+<div class="toolbar icon-fields">
+<label>Style<select id="icon-style"><option value="original">Original</option><option value="kia">Kia-inspired</option><option value="hyundai">Hyundai-inspired</option></select></label>
+<label>Output<select id="icon-count"><option value="2">2 PNGs · normal and disabled</option><option value="4">4 PNGs · add night variants</option></select></label>
+</div>
+<p id="icon-preset-note" class="hint" hidden>Styled presets are inspired by the vehicle interfaces, not exact factory matches.</p>
+<label id="icon-angle-wrap" hidden>Gradient rotation <output id="icon-angle-value" for="icon-angle">0°</output><input id="icon-angle" type="range" min="-180" max="180" value="0"></label>
+<details id="icon-advanced">
+<summary>Advanced · Original style</summary>
+<div class="toolbar icon-fields"><label>Glyph size (px)<input id="icon-size" type="number" min="1" max="99" value="84"></label><label>Color treatment<select id="icon-treatment"><option value="keep">Keep original artwork</option><option value="solid">Solid color</option><option value="gradient">Four-corner gradient</option></select></label></div>
+<div id="icon-colors" class="toolbar icon-fields" hidden>
+<label><span id="icon-first-color-label">Top left</span><input id="icon-color-0" type="color" value="#5bd9e8"></label>
+<label data-gradient-corner>Top right<input id="icon-color-1" type="color" value="#9f8bfa"></label>
+<label data-gradient-corner>Bottom left<input id="icon-color-2" type="color" value="#7965d9"></label>
+<label data-gradient-corner>Bottom right<input id="icon-color-3" type="color" value="#f478c9"></label>
+</div>
+<div class="toolbar icon-fields"><label>Disabled color<input id="icon-disabled-color" type="color" value="#9993ac"></label><label>Disabled opacity (%)<input id="icon-disabled-opacity" type="number" min="0" max="100" value="25"></label></div>
+<div class="toolbar icon-fields" id="icon-night-options" hidden><label>Night brightness (%)<input id="icon-night-brightness" type="number" min="0" max="100" value="75"></label><label>Disabled night opacity (%)<input id="icon-disabled-night-opacity" type="number" min="0" max="100" value="40"></label></div>
+</details>
+</div>
+<div class="workspace">
+<div class="panel">
+<h2>Preview and download</h2>
+<p id="icon-empty" class="hint">Choose artwork to preview the generated icons.</p>
+<div id="icon-previews" class="icon-previews"></div>
+<button type="button" id="icon-zip" class="button" disabled>Download ZIP</button>
+</div>
+<div class="panel">
+<h2>Add to Pack Studio</h2>
+<label>Application<select id="icon-app" disabled><option value="">Choose an application…</option></select></label>
+<p id="icon-transfer-note" class="hint">Adds Icon.png. Disabled artwork is generated by Canvas and isn’t added to the pack.</p>
+<button type="button" id="icon-transfer" class="button primary" disabled>Add to Pack Studio</button>
+<p id="icon-status" class="hint" role="status"></p>
+</div>
+</div></div>
 </section>
 <section id="developers" class="page" hidden><p class="eyebrow">BUILD FOR CANVAS</p><h1>Developer resources</h1><div class="panel"><h2>One format. Three appearances.</h2><p>Use 99 × 99 PNG icons. At least one replacement icon is enough. We recommend replacing mod icons too, but every app is optional.</p><table><thead><tr><th>Vehicle appearance</th><th>Resolution order</th></tr></thead><tbody><tr><td>Kia</td><td>Icon.png → IconNight.png → IconDay.png</td></tr><tr><td>Hyundai day</td><td>IconDay.png → Icon.png → IconNight.png</td></tr><tr><td>Hyundai night</td><td>IconNight.png → Icon.png → IconDay.png</td></tr></tbody></table><p>Canvas generates disabled artwork automatically. Missing artwork retains its original appearance.</p><div class="actions"><a class="button" href="Documentation/ICON_PACKS.md">Pack specification</a><a class="button" href="Documentation/FACTORY_APPS.md">Factory registry</a><a class="button" href="Documentation/DEFAULT_ARTWORK.md">Default artwork checklist</a><a class="button" href="Documentation/SUBMITTING.md">Submit a pack</a><a class="button" href="https://github.com/Nyx-Asteria/Canvas">Canvas runtime ↗</a></div></div></section>
 </main><footer><span>Canvas Community · An independent community project</span><a href="https://github.com/Nyx-Asteria/Canvas-Community">Source and contributions ↗</a></footer>
