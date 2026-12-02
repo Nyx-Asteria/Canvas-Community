@@ -1,0 +1,5 @@
+# Canvas Community — development handoff
+
+2026-12-01: Owner approved the overall content-first repository structure. Foundation established on main. Draft icon resolution: Kia universal > night > day; Hyundai day/night > universal > opposite variant. Disabled artwork generated at runtime. Partial packs preserve original icons; recommend including mod artwork. Registry placeholders deliberately empty until Canvas mapping and OEM evidence are available. Wallpaper metadata provisional. No uploaded packs or wallpapers, active Pages deployment, Pack Studio implementation or validator. No OEM material or private research imported. Code license not selected; keep per-artwork licenses separate.
+
+Next: coordinate versioned factory and mod identifiers with Canvas, confirm image rules and schema, implement static website and generated catalog, then Pack Studio and submission validation. Update this handoff with each milestone. Do not make changes to Canvas source from this repository without coordination.
