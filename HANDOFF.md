@@ -1,3 +1,8 @@
+## 2026-12-02 — unified appearance adjustment UI
+
+Owner reported hue sliders did not apply as expected and requested them alongside other controls. Removed separated hue sliders; target Day/Night selects independent saved hue, brightness, saturation and contrast presets. Input previews actual transformed pixels across the launcher via debounce and stale-result guard, plus selected-icon preview; toggle off to see saved artwork. Single apply and bulk apply use the same presets; bulk snapshots both, preserves existing variants unless replacement selected. Draft migration retains old hue settings and artwork; universal PNG untouched. Added preset migration/clamping regression tests and verified literal UI references. Browser/CI/deployment validation pending.
+
+---
 ## 2026-12-02 — independent appearance hue controls
 
 Added separate day/night hue sliders, HSV hue rotation before contrast-aware luminance adjustment, live selected-icon preview and whole-pack generation using a snapshot of both hue settings. Defaults 0°, no changes to universal artwork, alpha or export contract. Existing IndexedDB drafts remain compatible and save hue settings; clearing draft resets both. Added hue rotation, contrast and alpha regression tests. CI/live deployment pending verification.

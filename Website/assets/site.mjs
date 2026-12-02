@@ -1,11 +1,12 @@
-import {resolveIcon,validateManifest,iconPath,pngDimensions,zipStore,slugify,safePackage,appearancePixels,bulkVariantPlan,exportVariants} from "../studio/pack-core.mjs";
+import {resolveIcon,validateManifest,iconPath,pngDimensions,zipStore,slugify,safePackage,appearancePixels,bulkVariantPlan,exportVariants,adjustmentDefaults,restoreAppearancePresets} from "../studio/pack-core.mjs";
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
 const json=async path=>{const r=await fetch(path);if(!r.ok)throw Error("Unable to load "+path);return r.json()};
 const variants=["Icon.png","IconDay.png","IconNight.png"], labels=["Universal / Kia","Hyundai day","Hyundai night"];
 const fields=["pack-name","pack-id","author","version","license","description","compat-kia","compat-hyundai","rights","kia-compact"];
 let policy,apps=[],categories={},icons={},custom=[],selected="",mode="kia",catalog={packs:[],wallpapers:[]},draftDb,ready=false;
-let saveTimer,saveChain=Promise.resolve(),exporting=false,bulkBusy=false,previewEpoch=0;
+let saveTimer,saveChain=Promise.resolve(),exporting=false,bulkBusy=false,previewEpoch=0,launcherEpoch=0,launcherTimer;
+let presets=restoreAppearancePresets();
 const appKey=a=>a.kind+"/"+a.id;
 const chosen=()=>apps.find(a=>appKey(a)===selected);
 const artwork=a=>icons[appKey(a)]||{};
@@ -27,7 +28,7 @@ function queueSave(){
   if(!ready)return;
   clearTimeout(saveTimer);$("draft-status").textContent=draftDb?"Saving draft…":"Draft storage unavailable; export before closing.";
   if(!draftDb)return;
-  saveTimer=setTimeout(()=>{const state={icons:structuredClone(icons),custom:structuredClone(custom),fields:Object.fromEntries(fields.map(id=>[id,readField(id)])),selected,mode,hues:{day:Number($("day-hue").value),night:Number($("night-hue").value)}};
+  saveTimer=setTimeout(()=>{const state={icons:structuredClone(icons),custom:structuredClone(custom),fields:Object.fromEntries(fields.map(id=>[id,readField(id)])),selected,mode,presets:structuredClone(presets)};
     saveChain=saveChain.catch(()=>{}).then(()=>putDraft(state)).then(()=>$("draft-status").textContent="Draft saved in this browser.").catch(()=>$("draft-status").textContent="Draft could not be saved; export before closing.");
   },150)
 }
@@ -46,15 +47,23 @@ function drawLibrary(){
   if(!matches.length)list.append(make("p","hint","No matching applications."));
 }
 function drawLauncher(){
-  const el=$("launcher-preview");el.className="launcher"+(mode==="day"?" day":"");el.replaceChildren();
-  $("preview-mode-label").textContent={kia:"Kia",day:"Hyundai day",night:"Hyundai night"}[mode];
+  clearTimeout(launcherTimer);const epoch=++launcherEpoch,appearance=mode,live=$("preview-adjustments").checked&&appearance!=="kia";
+  const el=$("launcher-preview"),scroll=el.scrollTop;el.className="launcher"+(appearance==="day"?" day":"");el.replaceChildren();
+  $("preview-mode-label").textContent={kia:"Kia",day:"Hyundai day",night:"Hyundai night"}[appearance]+(live?" · proposed":"");
+  $("preview-adjustments").disabled=appearance==="kia";
   for(const b of document.querySelectorAll("[data-mode]"))b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
   for(const a of apps){
     const b=make("button","tile");b.type="button";b.setAttribute("aria-pressed",String(appKey(a)===selected));b.title=a.name;
     const src=resolved(a),art=src?image(src,""):emptyArt(a.name,"");
     if(src&&$("disabled-preview").checked){art.style.filter="grayscale(1)";art.style.opacity=String(policy.disabled.previewOpacity)}
-    b.append(art,make("span","",a.name));b.onclick=()=>selectApp(appKey(a));el.append(b)
+    b.append(art,make("span","",a.name));b.onclick=()=>selectApp(appKey(a));el.append(b);
+    if(live&&src){
+      const target=appearance==="day"?"IconDay.png":"IconNight.png";
+      const job=bulkVariantPlan(artwork(a),true).find(j=>j.variant===target);
+      if(job)transform(job.source,target,{...presets[appearance]}).then(result=>{if(epoch===launcherEpoch&&art.isConnected)art.src=result}).catch(e=>{if(epoch===launcherEpoch)report(e)});
+    }
   }
+  el.scrollTop=scroll;
 }
 function canvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
 function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error("Image could not be decoded."));im.src=src})}
@@ -86,16 +95,26 @@ function drawEditor(){
   if([...source.options].some(x=>x.value===old))source.value=old;
   updateGeneratedPreview()
 }
-function appearanceOptions(target=$("variant-target").value){
-  return {...Object.fromEntries(["brightness","saturation","contrast"].map(id=>[id,Number($(id).value)])),hue:Number($(target==="IconDay.png"?"day-hue":"night-hue").value)};
+const adjustmentIds=["brightness","saturation","contrast","hue"];
+const targetMode=(target=$("variant-target").value)=>target==="IconDay.png"?"day":"night";
+function appearanceOptions(target=$("variant-target").value){return {...presets[targetMode(target)]}}
+function syncAdjustmentControls(){
+  const p=appearanceOptions();
+  for(const id of adjustmentIds){$(id).value=p[id];$(id+"-value").textContent=p[id]+(id==="hue"?"°":"%")}
+  $("adjustment-mode").textContent=targetMode()==="day"?"Day settings":"Night settings";
 }
-function updateHueLabels(){
-  for(const id of ["day-hue","night-hue"])$(id+"-value").textContent=$(id).value+"°";
+function scheduleLauncherPreview(){
+  if(!policy)return;
+  clearTimeout(launcherTimer);++launcherEpoch;
+  launcherTimer=setTimeout(drawLauncher,90);
+}
+function previewCurrentTarget(){
+  mode=targetMode();$("preview-adjustments").checked=true;
+  updateGeneratedPreview();scheduleLauncherPreview();queueSave();
 }
 async function transform(src,variant,options={}){const im=await loadImage(src),c=canvas(policy.width,policy.height),ctx=c.getContext("2d");ctx.drawImage(im,0,0,c.width,c.height);const pixels=ctx.getImageData(0,0,c.width,c.height);pixels.data.set(appearancePixels(pixels.data,variant==="IconDay.png"?"day":"night",options));ctx.putImageData(pixels,0,0);return c.toDataURL("image/png")}
 async function updateGeneratedPreview(){
-  updateHueLabels();
-  for(const id of ["brightness","saturation","contrast"])$(id+"-value").textContent=$(id).value+"%";
+  for(const id of adjustmentIds)$(id+"-value").textContent=$(id).value+(id==="hue"?"°":"%");
   const src=chosen()&&artwork(chosen())[$("variant-source").value],el=$("generated-preview");el.replaceChildren();
   const epoch=++previewEpoch,target=$("variant-target").value;
   el.classList.toggle("day",target==="IconDay.png");$("generate").disabled=!src||bulkBusy;
@@ -105,16 +124,20 @@ $("generate").onclick=async()=>{
   if(bulkBusy)return;
   try{const app=chosen(),src=app&&artwork(app)[$("variant-source").value],target=$("variant-target").value;
     if(!src)return;if(artwork(app)[target]&&!confirm("Replace "+target+" for "+app.name+"?"))return;
-    artwork(app)[target]=await transform(src,target,appearanceOptions());render();queueSave()
+    artwork(app)[target]=await transform(src,target,appearanceOptions());$("preview-adjustments").checked=false;render();queueSave()
   }catch(e){report(e)}
 };
-for(const id of ["variant-source","variant-target","brightness","saturation","contrast"])$(id).addEventListener("input",updateGeneratedPreview);
-for(const id of ["day-hue","night-hue"])$(id).addEventListener("input",()=>{updateGeneratedPreview();queueSave()});
-$("variant-target").onchange=()=>{for(const id of ["brightness","saturation","contrast"])$(id).value=100;updateGeneratedPreview()};
+$("variant-source").onchange=updateGeneratedPreview;
+$("variant-target").onchange=()=>{syncAdjustmentControls();previewCurrentTarget()};
+for(const id of adjustmentIds)$(id).addEventListener("input",()=>{
+  presets[targetMode()][id]=Number($(id).value);previewCurrentTarget()
+});
+$("reset-adjustments").onclick=()=>{presets[targetMode()]=adjustmentDefaults();syncAdjustmentControls();previewCurrentTarget()};
+$("preview-adjustments").onchange=drawLauncher;
 $("bulk-generate").onclick=async()=>{
   if(bulkBusy||exporting||!ready)return;
   const replace=$("bulk-replace").checked;
-  const hues={"IconDay.png":Number($("day-hue").value),"IconNight.png":Number($("night-hue").value)};
+  const settings=structuredClone(presets);
   const jobs=apps.flatMap(a=>bulkVariantPlan(artwork(a),replace).map(j=>({...j,key:appKey(a)})));
   if(!jobs.length){$("bulk-status").textContent="No variants to generate. Upload artwork or enable replacement.";return}
   if(replace&&!confirm("Regenerate existing day/night artwork where a separate source is available? Custom variants may be overwritten."))return;
@@ -123,10 +146,10 @@ $("bulk-generate").onclick=async()=>{
     const results=[];
     for(const [i,j] of jobs.entries()){
       $("bulk-status").textContent="Generating "+(i+1)+" / "+jobs.length+"…";
-      results.push({...j,data:await transform(j.source,j.variant,{hue:hues[j.variant]})});
+      results.push({...j,data:await transform(j.source,j.variant,settings[targetMode(j.variant)])});
     }
     for(const j of results)(icons[j.key]||={})[j.variant]=j.data;
-    $("bulk-status").textContent="Generated "+results.length+" variants. Universal artwork unchanged.";queueSave();
+    $("bulk-status").textContent="Generated "+results.length+" variants. Universal artwork unchanged.";$("preview-adjustments").checked=false;queueSave();
   }catch(e){report(e);$("bulk-status").textContent="Generation failed; no bulk changes were applied."}
   finally{bulkBusy=false;$("variant-slots").inert=false;$("clear-draft").disabled=false;render()}
 };
@@ -148,7 +171,7 @@ function drawCoverage(){
 }
 function render(){if(!policy)return;drawLibrary();drawLauncher();drawEditor();drawCoverage()}
 $("app-search").oninput=drawLibrary;$("app-filter").onchange=drawLibrary;$("disabled-preview").onchange=drawLauncher;
-for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{mode=b.dataset.mode;render();queueSave()};
+for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{mode=b.dataset.mode;if(mode!=="kia"){$("variant-target").value=mode==="day"?"IconDay.png":"IconNight.png";syncAdjustmentControls()}render();queueSave()};
 for(const id of fields)$(id).addEventListener("input",()=>{if(id==="pack-name"&&(!$("pack-id").value||$("pack-id").dataset.auto==="yes")){$("pack-id").value=slugify($("pack-name").value);$("pack-id").dataset.auto="yes"}if(id==="pack-id")$("pack-id").dataset.auto="no";drawCoverage();queueSave()});
 $("add-mod").onclick=()=>{if(bulkBusy)return;const id=$("custom-id").value.trim(),name=$("custom-name").value.trim();if(!safePackage(id)||id.length>150||!name||name.length>100){report("Enter a valid registered package name and display name.");return}if(apps.some(a=>a.kind==="Mods"&&a.id.toLowerCase()===id.toLowerCase())){report("This package is already in the library.");return}setError("");const a={id,name,kind:"Mods",category:"mods"};custom.push(a);apps.push(a);$("custom-id").value="";$("custom-name").value="";selectApp(appKey(a))};
 function bytes(src){const raw=atob(src.slice(src.indexOf(",")+1));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
@@ -171,7 +194,7 @@ async function exportPack(submission){
 }
 $("export-pack").onclick=()=>exportPack(false);$("export-submission").onclick=()=>exportPack(true);
 $("copy-pr").onclick=async()=>{try{await navigator.clipboard.writeText(prText(metadata()));$("validation").textContent="PR description copied."}catch(e){download(metadata().id+"-PR.md",prText(metadata()),"text/markdown")}};
-$("clear-draft").onclick=()=>{if(bulkBusy)return;if(!confirm("Clear all artwork and metadata from this draft?"))return;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:id==="kia-compact"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";$("day-hue").value=0;$("night-hue").value=0;render();queueSave()};
+$("clear-draft").onclick=()=>{if(bulkBusy)return;if(!confirm("Clear all artwork and metadata from this draft?"))return;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:id==="kia-compact"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";presets=restoreAppearancePresets();$("preview-adjustments").checked=false;syncAdjustmentControls();render();queueSave()};
 function drawGallery(kind){
   const isPack=kind==="packs",el=$(isPack?"pack-gallery":"wall-gallery"),query=$(isPack?"pack-search":"wall-search").value.toLowerCase(),brand=isPack?$("pack-brand").value:"all";
   el.replaceChildren();const items=(catalog[kind]||[]).filter(m=>(m.name+" "+m.author+" "+(m.description||"")).toLowerCase().includes(query)&&(!isPack||brand==="all"||m.compatibility?.[brand]));
@@ -184,8 +207,8 @@ async function init(){
     const [factory,mods,p]=await Promise.all([json("Registry/factory-apps.json"),json("Registry/mod-apps.json"),json("Registry/icon-policy.json")]);policy=p;
     categories=Object.fromEntries(factory.categories.map(x=>[x.id,x.name]));categories.mods="Mod applications";
     apps=[...factory.applications.map(a=>({...a,kind:"Factory"})),...mods.applications.map(a=>({...a,kind:"Mods"}))];
-    try{draftDb=await openDraft();const d=await getDraft();if(d){custom=(d.custom||[]).filter(a=>a.kind==="Mods"&&safePackage(a.id)&&typeof a.name==="string"&&!apps.some(x=>appKey(x).toLowerCase()===appKey(a).toLowerCase()));apps.push(...custom);icons=d.icons||{};for(const id of fields)if(Object.hasOwn(d.fields||{},id))writeField(id,d.fields[id]);for(const [key,id] of [["day","day-hue"],["night","night-hue"]])if(Number.isFinite(d.hues?.[key]))$(id).value=Math.max(-180,Math.min(180,d.hues[key]));selected=d.selected;mode=["kia","day","night"].includes(d.mode)?d.mode:"kia";$("draft-status").textContent="Draft restored from this browser."}}catch(e){$("draft-status").textContent="Draft storage unavailable; export before closing."}
-    if(!chosen())selected=apps[0]?appKey(apps[0]):"";ready=true;render();
+    try{draftDb=await openDraft();const d=await getDraft();if(d){custom=(d.custom||[]).filter(a=>a.kind==="Mods"&&safePackage(a.id)&&typeof a.name==="string"&&!apps.some(x=>appKey(x).toLowerCase()===appKey(a).toLowerCase()));apps.push(...custom);icons=d.icons||{};for(const id of fields)if(Object.hasOwn(d.fields||{},id))writeField(id,d.fields[id]);presets=restoreAppearancePresets(d.presets,d.hues);selected=d.selected;mode=["kia","day","night"].includes(d.mode)?d.mode:"kia";$("draft-status").textContent="Draft restored from this browser."}}catch(e){$("draft-status").textContent="Draft storage unavailable; export before closing."}
+    if(!chosen())selected=apps[0]?appKey(apps[0]):"";if(mode==="night")$("variant-target").value="IconNight.png";syncAdjustmentControls();ready=true;render();
   }catch(e){report(e)}
   try{catalog=await json("catalog.json");drawGallery("packs");drawGallery("wallpapers")}catch(e){for(const id of ["pack-gallery","wall-gallery"])$(id).replaceChildren(make("p","empty","Catalog unavailable. The generated site must be served over HTTP. "))}
 }

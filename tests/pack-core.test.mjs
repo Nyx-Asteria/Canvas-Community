@@ -65,3 +65,12 @@ test("appearance hue shifts are contrast-aware and preserve alpha",()=>{
   assert.ok(luminance(...day.slice(0,3))<=.135);assert.ok(luminance(...night.slice(0,3))>=.295);
   assert.equal(day[3],123);assert.equal(night[3],123);assert.deepEqual(day.slice(4),source.slice(4));
 });
+
+import {restoreAppearancePresets,adjustmentDefaults} from "../Website/studio/pack-core.mjs";
+test("independent appearance presets migrate existing hue preferences",()=>{
+  const p=restoreAppearancePresets(undefined,{day:93,night:-45});
+  assert.deepEqual(p.day,{...adjustmentDefaults(),hue:93});
+  assert.deepEqual(p.night,{...adjustmentDefaults(),hue:-45});
+  p.day.hue=10;assert.equal(p.night.hue,-45);
+  assert.deepEqual(restoreAppearancePresets({day:{hue:500,brightness:20},night:{contrast:150}}),{day:{...adjustmentDefaults(),hue:180,brightness:40},night:{...adjustmentDefaults(),contrast:150}});
+});

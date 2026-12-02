@@ -108,3 +108,16 @@ export function exportVariants(variants,kiaOnly,policy){
   const icon=resolveIcon(variants,"kia",policy);
   return icon?{"Icon.png":icon}:{};
 }
+
+export const adjustmentDefaults=()=>({brightness:100,saturation:100,contrast:100,hue:0});
+export function restoreAppearancePresets(saved,legacyHues){
+  const ranges={brightness:[40,180],saturation:[0,180],contrast:[50,180],hue:[-180,180]};
+  return Object.fromEntries(["day","night"].map(mode=>{
+    const p=adjustmentDefaults();
+    for(const [key,[min,max]] of Object.entries(ranges)){
+      const v=saved?.[mode]?.[key]??(key==="hue"?legacyHues?.[mode]:undefined);
+      if(Number.isFinite(v))p[key]=Math.max(min,Math.min(max,v));
+    }
+    return [mode,p];
+  }));
+}

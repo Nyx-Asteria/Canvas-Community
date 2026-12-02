@@ -3,3 +3,5 @@
 .generated-preview.day{background:#e4e7ee}.bulk-panel .hint:last-child{margin-bottom:0}#submission-next{font-size:12px}#submission-next p{margin:6px 0}
 
 .hue-controls>label{flex:1;min-width:140px}.hue-controls output{float:right}.hue-controls input[type=range]{accent-color:var(--accent)}
+
+#hue{width:100%;background:linear-gradient(90deg,#00d5df,#4858ee,#d848db,#e84848,#e5cb44,#39c567,#00d5df);border-radius:8px}#adjustment-mode{margin:0}#preview-mode-label{white-space:nowrap;font-size:12px}
