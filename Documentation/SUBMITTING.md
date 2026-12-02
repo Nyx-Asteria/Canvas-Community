@@ -8,4 +8,4 @@
 
 One valid replacement icon is sufficient. Do not reject a pack for omitting any specific factory or mod icon; coverage is descriptive, not a completeness requirement.
 
-Pack Studio will eventually generate the archive and PR-ready description. For now the format is a draft and the gallery is not accepting installable packs.
+Pack Studio exports a submission ZIP. Extract it, commit only the three files under IconPacks/<pack-id>/ on a new branch (or fork), and paste PR_DESCRIPTION.md into the PR body. The root PR_DESCRIPTION.md is not gallery content. After automated validation and maintainer merge, Pages regenerates the gallery. The format remains a draft and runtime installation is not yet verified.

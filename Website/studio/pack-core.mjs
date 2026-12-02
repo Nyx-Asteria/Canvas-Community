@@ -60,3 +60,39 @@ export function zipStore(entries) {
   v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,dir.length,true);v.setUint32(16,offset,true);
   return join([...chunks,dir,end]);
 }
+
+// Contrast-aware RGBA transform; alpha is unchanged.
+const linear=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
+export const luminance=(r,g,b)=>.2126*linear(r)+.7152*linear(g)+.0722*linear(b);
+const clamp=x=>Math.max(0,Math.min(255,x));
+export function appearancePixels(data,target,options={}){
+  if(!["day","night"].includes(target))throw Error("Invalid appearance");
+  const brightness=(options.brightness??100)/100,saturation=(options.saturation??100)/100,contrast=(options.contrast??100)/100;
+  const out=new Uint8ClampedArray(data),day=target==="day",limit=day ? .13 : .30;
+  for(let i=0;i<out.length;i+=4){
+    if(!out[i+3])continue;
+    let rgb=[out[i],out[i+1],out[i+2]],gray=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+    rgb=rgb.map(v=>clamp(((gray+(v-gray)*saturation)*brightness-127.5)*contrast+127.5));
+    const y=luminance(...rgb);
+    if(day?y>limit:y<limit){
+      let low=0,high=1;const endpoint=day?0:255;
+      for(let j=0;j<12;j++){
+        const mid=(low+high)/2,l=luminance(...rgb.map(v=>v+(endpoint-v)*mid));
+        if(day?l>limit:l<limit)low=mid;else high=mid;
+      }
+      rgb=rgb.map(v=>v+(endpoint-v)*high);
+    }
+    out.set(rgb,i);
+  }
+  return out;
+}
+export function bulkVariantPlan(variants,replace=false){
+  const key=["Icon.png","IconNight.png","IconDay.png"].find(v=>variants?.[v]);
+  if(!key)return [];
+  return ["IconDay.png","IconNight.png"].filter(v=>!variants[v]||(replace&&v!==key)).map(variant=>({variant,source:variants[key]}));
+}
+export function exportVariants(variants,kiaOnly,policy){
+  if(!kiaOnly)return {...variants};
+  const icon=resolveIcon(variants,"kia",policy);
+  return icon?{"Icon.png":icon}:{};
+}

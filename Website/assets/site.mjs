@@ -1,11 +1,11 @@
-import {resolveIcon,validateManifest,iconPath,pngDimensions,zipStore,slugify,safePackage} from "../studio/pack-core.mjs";
+import {resolveIcon,validateManifest,iconPath,pngDimensions,zipStore,slugify,safePackage,appearancePixels,bulkVariantPlan,exportVariants} from "../studio/pack-core.mjs";
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
 const json=async path=>{const r=await fetch(path);if(!r.ok)throw Error("Unable to load "+path);return r.json()};
 const variants=["Icon.png","IconDay.png","IconNight.png"], labels=["Universal / Kia","Hyundai day","Hyundai night"];
-const fields=["pack-name","pack-id","author","version","license","description","compat-kia","compat-hyundai","rights"];
+const fields=["pack-name","pack-id","author","version","license","description","compat-kia","compat-hyundai","rights","kia-compact"];
 let policy,apps=[],categories={},icons={},custom=[],selected="",mode="kia",catalog={packs:[],wallpapers:[]},draftDb,ready=false;
-let saveTimer,saveChain=Promise.resolve(),exporting=false;
+let saveTimer,saveChain=Promise.resolve(),exporting=false,bulkBusy=false,previewEpoch=0;
 const appKey=a=>a.kind+"/"+a.id;
 const chosen=()=>apps.find(a=>appKey(a)===selected);
 const artwork=a=>icons[appKey(a)]||{};
@@ -31,7 +31,7 @@ function queueSave(){
     saveChain=saveChain.catch(()=>{}).then(()=>putDraft(state)).then(()=>$("draft-status").textContent="Draft saved in this browser.").catch(()=>$("draft-status").textContent="Draft could not be saved; export before closing.");
   },150)
 }
-function selectApp(key){selected=key;render();queueSave()}
+function selectApp(key){if(bulkBusy)return;selected=key;render();queueSave()}
 function drawLibrary(){
   const list=$("app-list");list.replaceChildren();const query=$("app-search").value.toLowerCase(),filter=$("app-filter").value;
   const matches=apps.filter(a=>(a.name+" "+a.id).toLowerCase().includes(query)&&(filter==="all"||filter===a.kind||(filter==="customized"&&Object.keys(artwork(a)).length)));
@@ -66,7 +66,7 @@ async function normalize(file){
     ctx.imageSmoothingQuality="high";ctx.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);return c.toDataURL("image/png");
   }finally{URL.revokeObjectURL(url)}
 }
-async function upload(app,variant,file){try{setError("");const src=await normalize(file);(icons[appKey(app)]||=( {} ))[variant]=src;render();queueSave()}catch(e){report(e)}}
+async function upload(app,variant,file){if(bulkBusy)return;try{setError("");const src=await normalize(file);(icons[appKey(app)]||=( {} ))[variant]=src;render();queueSave()}catch(e){report(e)}}
 function drawEditor(){
   const app=chosen();if(!app)return;
   $("selected-name").textContent=app.name;$("selected-path").textContent=appKey(app)+"/";
@@ -86,39 +86,63 @@ function drawEditor(){
   if([...source.options].some(x=>x.value===old))source.value=old;
   updateGeneratedPreview()
 }
-function filterString(){return "brightness("+$("brightness").value+"%) saturate("+$("saturation").value+"%) contrast("+$("contrast").value+"%)"}
-function updateGeneratedPreview(){
+function appearanceOptions(){return Object.fromEntries(["brightness","saturation","contrast"].map(id=>[id,Number($(id).value)]))}
+async function transform(src,variant,options={}){const im=await loadImage(src),c=canvas(policy.width,policy.height),ctx=c.getContext("2d");ctx.drawImage(im,0,0,c.width,c.height);const pixels=ctx.getImageData(0,0,c.width,c.height);pixels.data.set(appearancePixels(pixels.data,variant==="IconDay.png"?"day":"night",options));ctx.putImageData(pixels,0,0);return c.toDataURL("image/png")}
+async function updateGeneratedPreview(){
   for(const id of ["brightness","saturation","contrast"])$(id+"-value").textContent=$(id).value+"%";
   const src=chosen()&&artwork(chosen())[$("variant-source").value],el=$("generated-preview");el.replaceChildren();
-  if(src){const im=image(src,"","Generated appearance preview");im.style.filter=filterString();el.append(im)}
-  $("generate").disabled=!src
+  const epoch=++previewEpoch,target=$("variant-target").value;
+  el.classList.toggle("day",target==="IconDay.png");$("generate").disabled=!src||bulkBusy;
+  if(src){try{const result=await transform(src,target,appearanceOptions());if(epoch===previewEpoch)el.append(image(result,"","Generated appearance preview"))}catch(e){if(epoch===previewEpoch)report(e)}}
 }
 $("generate").onclick=async()=>{
+  if(bulkBusy)return;
   try{const app=chosen(),src=app&&artwork(app)[$("variant-source").value],target=$("variant-target").value;
     if(!src)return;if(artwork(app)[target]&&!confirm("Replace "+target+" for "+app.name+"?"))return;
-    const im=await loadImage(src),c=canvas(policy.width,policy.height),ctx=c.getContext("2d");if(!("filter" in ctx))throw Error("This browser does not support canvas image filters.");
-    ctx.filter=filterString();ctx.drawImage(im,0,0,c.width,c.height);artwork(app)[target]=c.toDataURL("image/png");render();queueSave()
+    artwork(app)[target]=await transform(src,target,appearanceOptions());render();queueSave()
   }catch(e){report(e)}
 };
 for(const id of ["variant-source","variant-target","brightness","saturation","contrast"])$(id).addEventListener("input",updateGeneratedPreview);
-$("variant-target").onchange=()=>{const day=$("variant-target").value==="IconDay.png";$("brightness").value=day?115:90;$("saturation").value=day?90:110;$("contrast").value=day?110:100;updateGeneratedPreview()};
+$("variant-target").onchange=()=>{for(const id of ["brightness","saturation","contrast"])$(id).value=100;updateGeneratedPreview()};
+$("bulk-generate").onclick=async()=>{
+  if(bulkBusy||exporting||!ready)return;
+  const replace=$("bulk-replace").checked;
+  const jobs=apps.flatMap(a=>bulkVariantPlan(artwork(a),replace).map(j=>({...j,key:appKey(a)})));
+  if(!jobs.length){$("bulk-status").textContent="No variants to generate. Upload artwork or enable replacement.";return}
+  if(replace&&!confirm("Regenerate existing day/night artwork where a separate source is available? Custom variants may be overwritten."))return;
+  bulkBusy=true;setError("");drawCoverage();$("variant-slots").inert=true;$("generate").disabled=true;$("clear-draft").disabled=true;
+  try{
+    const results=[];
+    for(const [i,j] of jobs.entries()){
+      $("bulk-status").textContent="Generating "+(i+1)+" / "+jobs.length+"…";
+      results.push({...j,data:await transform(j.source,j.variant)});
+    }
+    for(const j of results)(icons[j.key]||={})[j.variant]=j.data;
+    $("bulk-status").textContent="Generated "+results.length+" variants. Universal artwork unchanged.";queueSave();
+  }catch(e){report(e);$("bulk-status").textContent="Generation failed; no bulk changes were applied."}
+  finally{bulkBusy=false;$("variant-slots").inert=false;$("clear-draft").disabled=false;render()}
+};
 function metadata(){
   return {schemaVersion:1,id:$("pack-id").value.trim(),name:$("pack-name").value.trim(),author:$("author").value.trim(),version:$("version").value.trim(),description:$("description").value.trim(),compatibility:{kia:$("compat-kia").checked,hyundai:$("compat-hyundai").checked},license:$("license").value.trim(),preview:"preview.png"};
 }
-function iconCount(){return apps.reduce((n,a)=>n+Object.keys(artwork(a)).length,0)}
+function compactKia(){return $("kia-compact").checked&&$("compat-kia").checked&&!$("compat-hyundai").checked}
+function exportArt(a){return exportVariants(artwork(a),compactKia(),policy)}
+function iconCount(){return apps.reduce((n,a)=>n+Object.keys(exportArt(a)).length,0)}
 function coverage(){return apps.filter(a=>Object.keys(artwork(a)).length).length}
 function errors(){const out=validateManifest(metadata());if(!iconCount())out.unshift("Add at least one replacement icon.");if(!$("rights").checked)out.push("Confirm you can redistribute the artwork.");return out}
 function drawCoverage(){
   const n=coverage(),count=iconCount();$("coverage").textContent=n+" / "+apps.length;$("coverage-bar").max=apps.length||1;$("coverage-bar").value=n;
   $("coverage-note").textContent=count+" PNG variant"+(count===1?"":"s")+" · "+(apps.length-n)+" apps unchanged.";
+  $("kia-compact").disabled=!$("compat-kia").checked||$("compat-hyundai").checked;
+  $("bulk-generate").disabled=bulkBusy||exporting||!coverage();
   const e=errors();$("validation").textContent=e.length?e.join(" "):"Valid partial or complete pack. Ready to export.";
-  for(const id of ["export-pack","export-submission","copy-pr"])$(id).disabled=exporting||!!e.length;
+  for(const id of ["export-pack","export-submission","copy-pr"])$(id).disabled=exporting||bulkBusy||!!e.length;
 }
 function render(){if(!policy)return;drawLibrary();drawLauncher();drawEditor();drawCoverage()}
 $("app-search").oninput=drawLibrary;$("app-filter").onchange=drawLibrary;$("disabled-preview").onchange=drawLauncher;
 for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{mode=b.dataset.mode;render();queueSave()};
 for(const id of fields)$(id).addEventListener("input",()=>{if(id==="pack-name"&&(!$("pack-id").value||$("pack-id").dataset.auto==="yes")){$("pack-id").value=slugify($("pack-name").value);$("pack-id").dataset.auto="yes"}if(id==="pack-id")$("pack-id").dataset.auto="no";drawCoverage();queueSave()});
-$("add-mod").onclick=()=>{const id=$("custom-id").value.trim(),name=$("custom-name").value.trim();if(!safePackage(id)||id.length>150||!name||name.length>100){report("Enter a valid registered package name and display name.");return}if(apps.some(a=>a.kind==="Mods"&&a.id.toLowerCase()===id.toLowerCase())){report("This package is already in the library.");return}setError("");const a={id,name,kind:"Mods",category:"mods"};custom.push(a);apps.push(a);$("custom-id").value="";$("custom-name").value="";selectApp(appKey(a))};
+$("add-mod").onclick=()=>{if(bulkBusy)return;const id=$("custom-id").value.trim(),name=$("custom-name").value.trim();if(!safePackage(id)||id.length>150||!name||name.length>100){report("Enter a valid registered package name and display name.");return}if(apps.some(a=>a.kind==="Mods"&&a.id.toLowerCase()===id.toLowerCase())){report("This package is already in the library.");return}setError("");const a={id,name,kind:"Mods",category:"mods"};custom.push(a);apps.push(a);$("custom-id").value="";$("custom-name").value="";selectApp(appKey(a))};
 function bytes(src){const raw=atob(src.slice(src.indexOf(",")+1));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
 async function makePreview(manifest,items,appearance){
   const cols=8,rows=Math.ceil(items.length/cols),c=canvas(1120,118+rows*122),ctx=c.getContext("2d");
@@ -129,17 +153,17 @@ async function makePreview(manifest,items,appearance){
 function prText(m){return "## Icon pack submission\n\n- Name: "+m.name+"\n- Version: "+m.version+"\n- Creator: "+m.author+"\n- License: "+m.license+"\n- Intended compatibility: "+[m.compatibility.kia?"Kia":"",m.compatibility.hyundai?"Hyundai":""].filter(Boolean).join(", ")+"\n- Coverage: "+coverage()+" applications, "+iconCount()+" PNG variants\n- Description: "+m.description+"\n\n## Testing\nGenerated with Canvas Community Pack Studio. Runtime vehicle compatibility not verified.\n\n## Checklist\n- [x] Authorized artwork\n- [x] 99 × 99 PNG replacement icons\n- [x] Matching external and embedded manifests\n- [ ] Maintainer review\n"}
 function download(name,data,type="application/zip"){const u=URL.createObjectURL(new Blob([data],{type})),a=make("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 async function exportPack(submission){
-  if(exporting||errors().length)return;exporting=true;drawCoverage();setError("");
+  if(exporting||bulkBusy||errors().length)return;exporting=true;drawCoverage();setError("");
   try{const m=metadata(),items=apps.filter(a=>Object.keys(artwork(a)).length),manifest=JSON.stringify(m,null,2)+"\n",entries=[{name:"manifest.json",data:manifest}];
-    for(const a of items)for(const [variant,src] of Object.entries(artwork(a))){const data=bytes(src),dim=pngDimensions(data);if(dim.width!==policy.width||dim.height!==policy.height)throw Error(a.name+" has invalid icon dimensions.");entries.push({name:iconPath(a,variant,policy),data})}
+    for(const a of items)for(const [variant,src] of Object.entries(exportArt(a))){const data=bytes(src),dim=pngDimensions(data);if(dim.width!==policy.width||dim.height!==policy.height)throw Error(a.name+" has invalid icon dimensions.");entries.push({name:iconPath(a,variant,policy),data})}
     const preview=await makePreview(m,items,m.compatibility.kia?"kia":mode==="day"?"day":"night");entries.push({name:"preview.png",data:preview});const pack=zipStore(entries);
-    if(submission){const root="IconPacks/"+m.id+"/";download(m.id+"-submission.zip",zipStore([{name:root+m.id+".zip",data:pack},{name:root+"manifest.json",data:manifest},{name:root+"preview.png",data:preview},{name:"PR_DESCRIPTION.md",data:prText(m)}]))}
+    if(submission){const root="IconPacks/"+m.id+"/";download(m.id+"-submission.zip",zipStore([{name:root+m.id+".zip",data:pack},{name:root+"manifest.json",data:manifest},{name:root+"preview.png",data:preview},{name:"PR_DESCRIPTION.md",data:prText(m)}]));$("submission-next").hidden=false}
     else download(m.id+".zip",pack);
   }catch(e){report(e)}finally{exporting=false;drawCoverage()}
 }
 $("export-pack").onclick=()=>exportPack(false);$("export-submission").onclick=()=>exportPack(true);
 $("copy-pr").onclick=async()=>{try{await navigator.clipboard.writeText(prText(metadata()));$("validation").textContent="PR description copied."}catch(e){download(metadata().id+"-PR.md",prText(metadata()),"text/markdown")}};
-$("clear-draft").onclick=()=>{if(!confirm("Clear all artwork and metadata from this draft?"))return;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";render();queueSave()};
+$("clear-draft").onclick=()=>{if(bulkBusy)return;if(!confirm("Clear all artwork and metadata from this draft?"))return;icons={};apps=apps.filter(a=>!custom.some(c=>appKey(c)===appKey(a)));custom=[];for(const id of fields)writeField(id,id==="version"?"1.0.0":id==="compat-kia"?true:id==="kia-compact"?true:$(id).type==="checkbox"?false:"");selected=apps[0]?appKey(apps[0]):"";mode="kia";render();queueSave()};
 function drawGallery(kind){
   const isPack=kind==="packs",el=$(isPack?"pack-gallery":"wall-gallery"),query=$(isPack?"pack-search":"wall-search").value.toLowerCase(),brand=isPack?$("pack-brand").value:"all";
   el.replaceChildren();const items=(catalog[kind]||[]).filter(m=>(m.name+" "+m.author+" "+(m.description||"")).toLowerCase().includes(query)&&(!isPack||brand==="all"||m.compatibility?.[brand]));

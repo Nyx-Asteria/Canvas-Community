@@ -29,3 +29,24 @@ test("ZIP CRC, directory and path safety",()=>{
   assert.equal(v.getUint16(z.length-12,true),2);
   assert.throws(()=>zipStore([{name:"../x",data:"x"}]));assert.throws(()=>zipStore([{name:"x",data:"1"},{name:"X",data:"2"}]));
 });
+
+import {appearancePixels,luminance,bulkVariantPlan,exportVariants} from "../Website/studio/pack-core.mjs";
+test("appearance generation improves contrast and preserves alpha",()=>{
+  const data=new Uint8ClampedArray([180,210,255,255,20,10,50,120,1,2,3,0]);
+  const day=appearancePixels(data,"day"),night=appearancePixels(data,"night");
+  for(let i of [0,4]){assert.ok(luminance(...day.slice(i,i+3))<=.135);assert.ok(luminance(...night.slice(i,i+3))>=.295);assert.equal(day[i+3],data[i+3]);assert.equal(night[i+3],data[i+3])}
+  assert.deepEqual(day.slice(8),data.slice(8));assert.deepEqual(night.slice(8),data.slice(8));
+});
+test("bulk generation preserves supplied variants unless requested",()=>{
+  assert.equal(bulkVariantPlan({}).length,0);
+  assert.deepEqual(bulkVariantPlan({"Icon.png":"base"}).map(j=>j.variant),["IconDay.png","IconNight.png"]);
+  assert.deepEqual(bulkVariantPlan({"Icon.png":"base","IconDay.png":"custom"}).map(j=>j.variant),["IconNight.png"]);
+  assert.equal(bulkVariantPlan({"Icon.png":"base","IconDay.png":"custom"},true).length,2);
+  assert.deepEqual(bulkVariantPlan({"IconNight.png":"original"},true),[{variant:"IconDay.png",source:"original"}]);
+});
+test("Kia compact export keeps resolved artwork only without editing draft",()=>{
+  const v={"Icon.png":"base","IconDay.png":"day","IconNight.png":"night"};
+  assert.deepEqual(exportVariants(v,true,policy),{"Icon.png":"base"});assert.equal(Object.keys(v).length,3);
+  assert.deepEqual(exportVariants({"IconNight.png":"night"},true,policy),{"Icon.png":"night"});
+  assert.deepEqual(exportVariants(v,false,policy),v);
+});

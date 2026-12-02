@@ -1,3 +1,9 @@
+## 2026-12-01 — whole-pack variant generation and first submission workflow
+
+Owner observed weak day/night differentiation in live builder and requested one-click pre-generation. Replaced cosmetic filter presets with contrast-aware RGBA transforms (preserve alpha; darken high-luminance day pixels, brighten low-luminance night pixels). Added actual generated pixel preview, bulk generate missing day/night variants with explicit replacement option, and Kia-only compact export (default, one resolved Icon.png per app, draft unchanged). PR bundle now reveals next-step instructions. Existing IndexedDB name and saved artwork retained. Added regression tests for luminance, alpha, bulk planning and compact export. CI/browser verification pending; no artwork submitted, no Canvas changes. Full GitHub PR creation still requires user action or an authenticated connector with actual exported files.
+
+---
+
 ## 2026-12-01 — first website and Pack Studio implementation
 
 Implemented static navigation, galleries with generated catalog, registry-driven picker, single-image uploads/drag-drop, transparent 99x99 normalization, day/night filters, disabled previews, local IndexedDB draft, custom mod IDs, metadata checks, ZIP and submission bundle export. Added static site build, structural PNG/ZIP submission validation and Pages workflow. Owner supplied 60 exact historical launcher filenames plus disabled folder; preserved filename-only evidence separately, no assets or assumed mappings. Current registry 46 factory + seven mod candidates; additional OEM candidates pending review. Existing ZIP import and bulk OEM mapping pending, no verified live Pages deployment, browser/device testing or stable runtime schema. GitHub Pages source must be set to Actions by owner if not already configured. No Canvas repo changes. Use latest source; CI and local browser smoke checks pending at commit time.
