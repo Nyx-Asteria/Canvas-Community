@@ -1,5 +1,351 @@
 {
   "registryVersion": 0,
   "status": "draft",
-  "applications": []
+  "scope": "Initial Kia Gen5W cross-model artwork catalog; candidates are not verified runtime mappings. Hyundai coverage will be established separately.",
+  "categories": [
+    {
+      "id": "core",
+      "name": "Core applications"
+    },
+    {
+      "id": "vehicle-comfort",
+      "name": "Vehicle and comfort"
+    },
+    {
+      "id": "connected-information",
+      "name": "Connected services and information"
+    },
+    {
+      "id": "electrified",
+      "name": "Electrified vehicles"
+    },
+    {
+      "id": "regional-legacy",
+      "name": "Regional and legacy candidates"
+    }
+  ],
+  "applications": [
+    {
+      "id": "Map",
+      "name": "Map",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Navigation",
+      "name": "Navigation",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Radio",
+      "name": "Radio",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Media",
+      "name": "Media",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Phone",
+      "name": "Phone",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "PhoneProjection",
+      "name": "Phone Projection",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "CarPlay",
+      "name": "Apple CarPlay",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "AndroidAuto",
+      "name": "Android Auto",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Settings",
+      "name": "Settings",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "VoiceMemo",
+      "name": "Voice Memo",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "UsersManual",
+      "name": "User's Manual",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "MyMenu",
+      "name": "My Menu",
+      "category": "core",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Climate",
+      "name": "Climate",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "RearClimate",
+      "name": "Rear Climate",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "WarmerVentilation",
+      "name": "Warmer / Ventilation",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "MemorySeat",
+      "name": "Memory Seat",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "QuietMode",
+      "name": "Quiet Mode",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "PassengerTalk",
+      "name": "Passenger Talk",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "PassengerView",
+      "name": "Passenger View",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "SoundMoodLamp",
+      "name": "Sound Mood Lamp",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "AirPurifier",
+      "name": "Air Purifier",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "ValetMode",
+      "name": "Valet Mode",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "PerformanceMode",
+      "name": "Performance Mode",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "DrivingInformation",
+      "name": "Driving Information",
+      "category": "vehicle-comfort",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "KiaConnect",
+      "name": "Kia Connect",
+      "category": "connected-information",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "KiaLive",
+      "name": "Kia LIVE",
+      "category": "connected-information",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Notifications",
+      "name": "Notifications",
+      "category": "connected-information",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Information",
+      "name": "Information",
+      "category": "connected-information",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "HDRadioData",
+      "name": "HD Radio Data",
+      "category": "connected-information",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "SiriusXMData",
+      "name": "SiriusXM Data",
+      "category": "connected-information",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Weather",
+      "name": "Weather",
+      "category": "connected-information",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "EV",
+      "name": "EV",
+      "category": "electrified",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "HEV",
+      "name": "Hybrid (HEV)",
+      "category": "electrified",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "PHEV",
+      "name": "Plug-in Hybrid (PHEV)",
+      "category": "electrified",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "BaiduCarLife",
+      "name": "Baidu CarLife",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "MirrorLink",
+      "name": "MirrorLink",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "DMB",
+      "name": "DMB",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "QQMusic",
+      "name": "QQ Music",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Kaola",
+      "name": "Kaola",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "NaverVibe",
+      "name": "Naver VIBE",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "Qibla",
+      "name": "Qibla",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "DriveVideoRecorder",
+      "name": "Drive Video Recorder",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "USBVideo",
+      "name": "USB Video",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "USBImages",
+      "name": "USB Images",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "RearEntertainment",
+      "name": "Rear Entertainment",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    },
+    {
+      "id": "SoundsOfNature",
+      "name": "Sounds of Nature",
+      "category": "regional-legacy",
+      "required": false,
+      "mappingStatus": "unverified"
+    }
+  ]
 }

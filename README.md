@@ -20,8 +20,10 @@ The community home for [Canvas](https://github.com/Nyx-Asteria/Canvas): discover
 
 - One universal icon per app is enough; day and night alternatives are optional.
 - Canvas generates disabled artwork at runtime.
-- Partial packs are welcome; omitted apps retain their original artwork.
+- A pack can replace as little as one icon or every supported icon; omitted apps retain their original artwork.
 - We recommend customizing mod icons alongside factory apps for a consistent launcher.
+- The initial [Kia artwork catalog](Documentation/FACTORY_APPS.md) contains 46 optional factory candidates.
+- Built-in Kia and Hyundai styled packs will be exported by Pack Studio and bundled in Canvas as ordinary ZIPs.
 - Pack Studio will offer graphical uploads, launcher previews, appearance variant generation, validation and ZIP/PR export.
 - Community submissions will use GitHub pull requests and automated validation. No backend or account system is required.
 
