@@ -26,7 +26,7 @@ After GitHub Pages is enabled for GitHub Actions, the intended URL is https://ny
 - Canvas generates disabled artwork at runtime.
 - A pack can replace as little as one icon or every supported icon; omitted apps retain their original artwork.
 - We recommend customizing mod icons alongside factory apps for a consistent launcher.
-- The initial [Kia artwork catalog](Documentation/FACTORY_APPS.md) contains 46 optional factory candidates.
+- The [bundled artwork baseline](Documentation/DEFAULT_ARTWORK.md) targets 30 factory and nine mod entries. The [full factory catalog](Documentation/FACTORY_APPS.md) retains 46 optional candidates.
 - Built-in Kia and Hyundai styled packs will be exported by Pack Studio and bundled in Canvas as ordinary ZIPs.
 - Pack Studio will offer graphical uploads, launcher previews, appearance variant generation, validation and ZIP/PR export.
 - Community submissions will use GitHub pull requests and automated validation. No backend or account system is required.

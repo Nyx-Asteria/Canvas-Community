@@ -35,7 +35,7 @@ function queueSave(){
 function selectApp(key){if(bulkBusy)return;selected=key;render();queueSave()}
 function drawLibrary(){
   const list=$("app-list");list.replaceChildren();const query=$("app-search").value.toLowerCase(),filter=$("app-filter").value;
-  const matches=apps.filter(a=>(a.name+" "+a.id).toLowerCase().includes(query)&&(filter==="all"||filter===a.kind||(filter==="customized"&&Object.keys(artwork(a)).length)));
+  const matches=apps.filter(a=>(a.name+" "+a.id).toLowerCase().includes(query)&&(filter==="all"||filter===a.kind||(filter==="baseline"&&a.bundledDefault)||(filter==="extra"&&a.kind==="Factory"&&!a.bundledDefault)||(filter==="customized"&&Object.keys(artwork(a)).length)));
   $("library-count").textContent=matches.length+" apps";
   let group="";
   for(const a of matches){
@@ -52,7 +52,7 @@ function drawLauncher(){
   $("preview-mode-label").textContent={kia:"Kia",day:"Hyundai day",night:"Hyundai night"}[appearance]+(live?" · proposed":"");
   $("preview-adjustments").disabled=appearance==="kia";
   for(const b of document.querySelectorAll("[data-mode]"))b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
-  for(const a of apps){
+  for(const a of apps.filter(a=>$("app-filter").value!=="baseline"||a.bundledDefault)){
     const b=make("button","tile");b.type="button";b.setAttribute("aria-pressed",String(appKey(a)===selected));b.title=a.name;
     const src=resolved(a),art=src?image(src,""):emptyArt(a.name,"");
     if(src&&$("disabled-preview").checked){art.style.filter="grayscale(1)";art.style.opacity=String(policy.disabled.previewOpacity)}
@@ -163,14 +163,14 @@ function coverage(){return apps.filter(a=>Object.keys(artwork(a)).length).length
 function errors(){const out=validateManifest(metadata());if(!iconCount())out.unshift("Add at least one replacement icon.");if(!$("rights").checked)out.push("Confirm you can redistribute the artwork.");return out}
 function drawCoverage(){
   const n=coverage(),count=iconCount();$("coverage").textContent=n+" / "+apps.length;$("coverage-bar").max=apps.length||1;$("coverage-bar").value=n;
-  $("coverage-note").textContent=count+" PNG variant"+(count===1?"":"s")+" · "+(apps.length-n)+" apps unchanged.";
+  const baseline=apps.filter(a=>a.bundledDefault);$("coverage-note").textContent=count+" PNG variant"+(count===1?"":"s")+" · "+(apps.length-n)+" apps unchanged. Default baseline: "+baseline.filter(a=>Object.keys(artwork(a)).length).length+" / "+baseline.length+".";
   $("kia-compact").disabled=!$("compat-kia").checked||$("compat-hyundai").checked;
   $("bulk-generate").disabled=bulkBusy||exporting||!coverage();
   const e=errors();$("validation").textContent=e.length?e.join(" "):"Valid partial or complete pack. Ready to export.";
   for(const id of ["export-pack","export-submission","copy-pr"])$(id).disabled=exporting||bulkBusy||!!e.length;
 }
 function render(){if(!policy)return;drawLibrary();drawLauncher();drawEditor();drawCoverage()}
-$("app-search").oninput=drawLibrary;$("app-filter").onchange=drawLibrary;$("disabled-preview").onchange=drawLauncher;
+$("app-search").oninput=drawLibrary;$("app-filter").onchange=()=>{drawLibrary();drawLauncher()};$("disabled-preview").onchange=drawLauncher;
 for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{mode=b.dataset.mode;if(mode!=="kia"){$("variant-target").value=mode==="day"?"IconDay.png":"IconNight.png";syncAdjustmentControls()}render();queueSave()};
 for(const id of fields)$(id).addEventListener("input",()=>{if(id==="pack-name"&&(!$("pack-id").value||$("pack-id").dataset.auto==="yes")){$("pack-id").value=slugify($("pack-name").value);$("pack-id").dataset.auto="yes"}if(id==="pack-id")$("pack-id").dataset.auto="no";drawCoverage();queueSave()});
 $("add-mod").onclick=()=>{if(bulkBusy)return;const id=$("custom-id").value.trim(),name=$("custom-name").value.trim();if(!safePackage(id)||id.length>150||!name||name.length>100){report("Enter a valid registered package name and display name.");return}if(apps.some(a=>a.kind==="Mods"&&a.id.toLowerCase()===id.toLowerCase())){report("This package is already in the library.");return}setError("");const a={id,name,kind:"Mods",category:"mods"};custom.push(a);apps.push(a);$("custom-id").value="";$("custom-name").value="";selectApp(appKey(a))};

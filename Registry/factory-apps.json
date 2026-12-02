@@ -1,7 +1,7 @@
 {
   "registryVersion": 0,
   "status": "draft",
-  "scope": "Initial Kia Gen5W cross-model artwork catalog; candidates are not verified runtime mappings. Hyundai coverage will be established separately.",
+  "scope": "46 draft cross-model artwork candidates; 30 owner-selected bundled default artwork targets, 16 additional optional candidates. Runtime mappings unverified.",
   "categories": [
     {
       "id": "core",
@@ -30,322 +30,398 @@
       "name": "Map",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "Navigation",
       "name": "Navigation",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "Radio",
       "name": "Radio",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "Media",
       "name": "Media",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "Phone",
       "name": "Phone",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "PhoneProjection",
       "name": "Phone Projection",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "CarPlay",
       "name": "Apple CarPlay",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "AndroidAuto",
       "name": "Android Auto",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "Settings",
       "name": "Settings",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "VoiceMemo",
       "name": "Voice Memo",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "UsersManual",
       "name": "User's Manual",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "MyMenu",
       "name": "My Menu",
       "category": "core",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "Climate",
       "name": "Climate",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "RearClimate",
       "name": "Rear Climate",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "WarmerVentilation",
       "name": "Warmer / Ventilation",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "MemorySeat",
       "name": "Memory Seat",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "QuietMode",
       "name": "Quiet Mode",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "PassengerTalk",
       "name": "Passenger Talk",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "PassengerView",
       "name": "Passenger View",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "SoundMoodLamp",
       "name": "Sound Mood Lamp",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "AirPurifier",
       "name": "Air Purifier",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "ValetMode",
       "name": "Valet Mode",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "PerformanceMode",
       "name": "Performance Mode",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "DrivingInformation",
       "name": "Driving Information",
       "category": "vehicle-comfort",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "KiaConnect",
       "name": "Kia Connect",
       "category": "connected-information",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "KiaLive",
       "name": "Kia LIVE",
       "category": "connected-information",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "Notifications",
       "name": "Notifications",
       "category": "connected-information",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "Information",
       "name": "Information",
       "category": "connected-information",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "HDRadioData",
       "name": "HD Radio Data",
       "category": "connected-information",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "SiriusXMData",
       "name": "SiriusXM Data",
       "category": "connected-information",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "Weather",
       "name": "Weather",
       "category": "connected-information",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "EV",
       "name": "EV",
       "category": "electrified",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "HEV",
       "name": "Hybrid (HEV)",
       "category": "electrified",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "PHEV",
       "name": "Plug-in Hybrid (PHEV)",
       "category": "electrified",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "BaiduCarLife",
       "name": "Baidu CarLife",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "MirrorLink",
       "name": "MirrorLink",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "DMB",
       "name": "DMB",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "QQMusic",
       "name": "QQ Music",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "Kaola",
       "name": "Kaola",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "NaverVibe",
       "name": "Naver VIBE",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "Qibla",
       "name": "Qibla",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "DriveVideoRecorder",
       "name": "Drive Video Recorder",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "USBVideo",
       "name": "USB Video",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     },
     {
       "id": "USBImages",
       "name": "USB Images",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "RearEntertainment",
       "name": "Rear Entertainment",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": false
     },
     {
       "id": "SoundsOfNature",
       "name": "Sounds of Nature",
       "category": "regional-legacy",
       "required": false,
-      "mappingStatus": "unverified"
+      "mappingStatus": "unverified",
+      "bundledDefault": true,
+      "artworkStatus": "new"
     }
   ]
 }

@@ -74,3 +74,17 @@ test("independent appearance presets migrate existing hue preferences",()=>{
   p.day.hue=10;assert.equal(p.night.hue,-45);
   assert.deepEqual(restoreAppearancePresets({day:{hue:500,brightness:20},night:{contrast:150}}),{day:{...adjustmentDefaults(),hue:180,brightness:40},night:{...adjustmentDefaults(),contrast:150}});
 });
+
+test("default artwork baseline and independent menu paths",()=>{
+  const factory=JSON.parse(fs.readFileSync(new URL("../Registry/factory-apps.json",import.meta.url)));
+  const mods=JSON.parse(fs.readFileSync(new URL("../Registry/mod-apps.json",import.meta.url)));
+  assert.equal(factory.applications.length,46);assert.equal(factory.applications.filter(a=>a.bundledDefault).length,30);
+  assert.equal(mods.applications.length,9);
+  const entries=mods.applications.filter(a=>a.modId==="engineering-dealer-menus");
+  assert.equal(entries.length,2);assert.equal(entries[0].packageName,entries[1].packageName);
+  assert.notEqual(entries[0].activity,entries[1].activity);
+  assert.deepEqual(entries.map(a=>iconPath({...a,kind:"Mods"},"Icon.png",policy)),["Mods/engineering-dealer-menus/engineering/Icon.png","Mods/engineering-dealer-menus/dealer/Icon.png"]);
+  assert.throws(()=>iconPath({kind:"Mods",id:"menu/../bad"},"Icon.png",policy));
+  assert.throws(()=>iconPath({kind:"Factory",id:"Radio/extra"},"Icon.png",policy));
+  assert.ok([...factory.applications,...mods.applications].every(a=>a.required===false));
+});

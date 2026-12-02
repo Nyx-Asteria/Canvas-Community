@@ -46,3 +46,13 @@ class PackTest(unittest.TestCase):
     def test_bad_crc(self):
         p=bytearray(png(99,99));p[-1]^=1
         with self.assertRaises(ValueError):png_size(p)
+
+    def test_distinct_menu_entries(self):
+        self.archive([("Mods/engineering-dealer-menus/engineering/Icon.png",png(99,99)),("Mods/engineering-dealer-menus/dealer/Icon.png",png(99,99))])
+        self.assertEqual(validate_pack(self.folder,set())["iconVariants"],2)
+    def test_invalid_nested_entry(self):
+        self.archive([("Mods/engineering-dealer-menus/../Icon.png",png(99,99))])
+        with self.assertRaises(ValueError):validate_pack(self.folder,set())
+    def test_no_nested_factory_entries(self):
+        self.archive([("Factory/Radio/extra/Icon.png",png(99,99))])
+        with self.assertRaises(ValueError):validate_pack(self.folder,{"Radio"})

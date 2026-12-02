@@ -1,3 +1,8 @@
+## 2026-12-02 — bundled artwork baseline and multi-entry mod paths
+
+Owner identified 30 factory artwork folders as the default-pack scope. Keep 46 factory candidates total; mark 30 bundledDefault and 16 optional extras. Seven legacy mods plus Engineering and Dealer entries from exact 1.0 manifest yield 39 default targets and 55 full candidates. Recorded design audit (11 keep, 12 rework, 16 new). Studio defaults to baseline filter; full registry/export retained. Added entry-specific Mods/<mod-id>/<launcher-entry-id>/Icon*.png alongside legacy paths and matched Python validator/test coverage. Engineering and Dealer target same package but distinct launcher IDs/activities. Canvas runtime identity lookup not verified or modified. No OEM artwork or PR merges. CI/deployment pending at commit time.
+
+---
 ## 2026-12-02 — first submission lessons
 
 Documented exact browser upload workflow: from IconPacks upload only the inner pack-id folder, not outer IconPacks; preserve inner pack ZIP and paste PR description separately. Technical checks and independent rights review are distinct. OEM artwork and variants are not accepted for public redistribution without a suitable rights basis; stock restoration should use existing OEM resources. No gallery content merged or PR history rewritten in this docs change.

@@ -25,6 +25,10 @@ export function iconPath(app, variant, policy) {
   if(!policy.variants.includes(variant)) throw Error("Invalid variant");
   if(app.kind==="Factory"&&safeFactory(app.id)) return "Factory/"+app.id+"/"+variant;
   if(app.kind==="Mods"&&safePackage(app.id)) return "Mods/"+app.id+"/"+variant;
+  if(app.kind==="Mods"){
+    const ids=app.id.split("/");
+    if(ids.length===2&&ids.every(safeSlug))return "Mods/"+app.id+"/"+variant;
+  }
   throw Error("Invalid app identifier");
 }
 export function pngDimensions(bytes) {

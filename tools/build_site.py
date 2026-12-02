@@ -95,8 +95,9 @@ def validate_pack(folder, factory_ids):
                 require(data == preview, "External and embedded previews differ")
             else:
                 p = n.split("/")
-                require(len(p) == 3 and p[2] in VARIANTS, "Unexpected archive entry: " + n)
-                require((p[0] == "Factory" and p[1] in factory_ids) or (p[0] == "Mods" and PACKAGE.fullmatch(p[1])), "Unknown factory identifier or invalid mod package: " + n)
+                require(len(p) in (3, 4) and p[-1] in VARIANTS, "Unexpected archive entry: " + n)
+                valid = (len(p) == 3 and ((p[0] == "Factory" and p[1] in factory_ids) or (p[0] == "Mods" and PACKAGE.fullmatch(p[1])))) or (len(p) == 4 and p[0] == "Mods" and SLUG.fullmatch(p[1]) and SLUG.fullmatch(p[2]))
+                require(valid, "Unknown factory identifier or invalid mod entry: " + n)
                 require(len(data) <= 256 * 1024 and png_size(data) == (99, 99), "Replacement must be a 99 x 99 PNG: " + n)
                 icons += 1
         require("manifest.json" in z.namelist() and "preview.png" in z.namelist(), "Missing required metadata")

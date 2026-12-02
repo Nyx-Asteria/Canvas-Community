@@ -1,56 +1,96 @@
 {
   "registryVersion": 0,
   "status": "draft",
-  "scope": "Seven exact package identifiers in legacy Canvas RC13; rewrite mapping unverified.",
+  "scope": "Seven legacy package-based targets plus two manifest-confirmed distinct Engineering & Dealer Menus entries; Canvas runtime mappings unverified.",
   "applications": [
     {
       "id": "hmgapi.app",
       "name": "HMG-API",
       "category": "mods",
       "required": false,
-      "mappingStatus": "legacy-registry"
+      "mappingStatus": "legacy-registry",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "dev.lemoyne.tiles",
       "name": "Tile Manager",
       "category": "mods",
       "required": false,
-      "mappingStatus": "legacy-registry"
+      "mappingStatus": "legacy-registry",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "com.nemesis.manager",
       "name": "NEMESIS",
       "category": "mods",
       "required": false,
-      "mappingStatus": "legacy-registry"
+      "mappingStatus": "legacy-registry",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
     },
     {
       "id": "dev.lemoyne.comfort",
       "name": "Comfort",
       "category": "mods",
       "required": false,
-      "mappingStatus": "legacy-registry"
+      "mappingStatus": "legacy-registry",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "com.deflight.buttonmapper",
       "name": "Button Mapper",
       "category": "mods",
       "required": false,
-      "mappingStatus": "legacy-registry"
+      "mappingStatus": "legacy-registry",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "dev.lemoyne.brakeindicator",
       "name": "Brake Indicator",
       "category": "mods",
       "required": false,
-      "mappingStatus": "legacy-registry"
+      "mappingStatus": "legacy-registry",
+      "bundledDefault": true,
+      "artworkStatus": "rework"
     },
     {
       "id": "com.deflight.lightstudio",
       "name": "Light Studio",
       "category": "mods",
       "required": false,
-      "mappingStatus": "legacy-registry"
+      "mappingStatus": "legacy-registry",
+      "bundledDefault": true,
+      "artworkStatus": "keep"
+    },
+    {
+      "id": "engineering-dealer-menus/engineering",
+      "name": "Engineering Menu",
+      "category": "mods",
+      "required": false,
+      "bundledDefault": true,
+      "artworkStatus": "new",
+      "mappingStatus": "manifest-confirmed-runtime-unverified",
+      "modId": "engineering-dealer-menus",
+      "entryId": "engineering",
+      "packageName": "com.hkmc.system.app.engineering",
+      "activity": ".EngineeringModeMainActivity"
+    },
+    {
+      "id": "engineering-dealer-menus/dealer",
+      "name": "Dealer Menu",
+      "category": "mods",
+      "required": false,
+      "bundledDefault": true,
+      "artworkStatus": "new",
+      "mappingStatus": "manifest-confirmed-runtime-unverified",
+      "modId": "engineering-dealer-menus",
+      "entryId": "dealer",
+      "packageName": "com.hkmc.system.app.engineering",
+      "activity": ".DealerModeActivity"
     }
   ]
 }
