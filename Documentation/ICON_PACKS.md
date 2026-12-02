@@ -27,7 +27,7 @@ The first valid available image wins. No replacement means the original artwork 
 
 A valid pack must supply at least one valid replacement PNG for at least one factory or mod app. No individual app or category is required: a one-icon pack, a factory-only or mod-only pack, and a full replacement pack are equally valid. A preview does not count as an icon. Missing app artwork retains its original appearance. Pack Studio must allow exporting partial packs without treating missing icons as errors. We recommend including both factory and mod icons for consistency, but this is never a requirement. Mod directories use registered package names; factory directories use stable registry identifiers. Do not use numeric resource IDs as portable identifiers.
 
-Use transparent PNG artwork and keep the original artwork proportions. Exact pixel sizes and image limits will be finalized after the OEM inventory and runtime validation. Pack Studio will use the same resolution rules and registry as Canvas.
+Every replacement icon must be a **99 × 99 pixel PNG**, for both factory and mod entries and all appearance variants. Transparent RGBA artwork is recommended; preserve source proportions. Pack Studio may accept larger source images but must fit them inside a transparent 99 × 99 canvas without stretching and export PNGs. Preview images are not replacement icons and may be larger. Exact disabled opacity remains subject to OEM comparison. Pack Studio will use the same resolution rules and registry as Canvas.
 
 ## Bundled defaults
 

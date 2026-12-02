@@ -1,0 +1,62 @@
+// Pure helpers shared by the browser and Node regression tests.
+export const safeSlug = s => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
+export const safePackage = s => /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(s);
+export const safeFactory = s => /^[A-Za-z][A-Za-z0-9]*$/.test(s);
+export function slugify(s) {
+  return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+export function resolveIcon(variants, appearance, policy) {
+  for (const name of policy.fallback[appearance] || []) if (variants?.[name]) return variants[name];
+  return null;
+}
+export function validateManifest(m) {
+  const errors=[];
+  if(m.schemaVersion!==1) errors.push("Invalid schema version.");
+  if(!safeSlug(m.id)||m.id.length>80) errors.push("Use a lowercase pack ID with letters, numbers and hyphens (80 characters maximum).");
+  if(!m.name?.trim()||m.name.length>100) errors.push("Enter a pack name (100 characters maximum).");
+  if(!m.author?.trim()||m.author.length>100) errors.push("Enter a creator (100 characters maximum).");
+  if(!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(m.version||"")) errors.push("Use a version such as 1.0.0.");
+  if(!m.compatibility?.kia&&!m.compatibility?.hyundai) errors.push("Select at least one manufacturer.");
+  if(!m.license?.trim()||m.license.length>120) errors.push("Enter a redistribution license.");
+  if(typeof m.description!=="string"||m.description.length>2000) errors.push("Description must be at most 2000 characters.");
+  return errors;
+}
+export function iconPath(app, variant, policy) {
+  if(!policy.variants.includes(variant)) throw Error("Invalid variant");
+  if(app.kind==="Factory"&&safeFactory(app.id)) return "Factory/"+app.id+"/"+variant;
+  if(app.kind==="Mods"&&safePackage(app.id)) return "Mods/"+app.id+"/"+variant;
+  throw Error("Invalid app identifier");
+}
+export function pngDimensions(bytes) {
+  if(bytes.length<33||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v)) throw Error("Not PNG");
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(view.getUint32(8)!==13||view.getUint32(12)!==0x49484452) throw Error("Invalid PNG header");
+  return {width:view.getUint32(16),height:view.getUint32(20)};
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+export function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0}
+const enc=new TextEncoder();
+function header(n){const bytes=new Uint8Array(n);return [bytes,new DataView(bytes.buffer)];}
+function join(parts){const size=parts.reduce((n,b)=>n+b.length,0);const out=new Uint8Array(size);let p=0;for(const b of parts){out.set(b,p);p+=b.length;}return out;}
+export function zipStore(entries) {
+  if(!entries.length||entries.length>1000)throw Error("Invalid ZIP entry count");
+  const chunks=[], central=[], names=new Set();let offset=0,total=0;
+  for(const {name,data} of entries){
+    if(!name||name.length>240||name.startsWith("/")||name.includes("\\")||name.split("/").some(x=>!x||x==="."||x==="..")||names.has(name.toLowerCase()))throw Error("Unsafe or duplicate ZIP path: "+name);
+    names.add(name.toLowerCase());
+    const path=enc.encode(name), body=typeof data==="string"?enc.encode(data):data;
+    if(!(body instanceof Uint8Array))throw Error("Invalid ZIP entry");
+    total+=body.length;if(total>32*1024*1024)throw Error("Pack exceeds 32 MiB");
+    const crc=crc32(body);
+    const [l,v]=header(30);
+    v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);
+    v.setUint32(14,crc,true);v.setUint32(18,body.length,true);v.setUint32(22,body.length,true);v.setUint16(26,path.length,true);
+    const [c,w]=header(46);
+    w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);
+    w.setUint32(16,crc,true);w.setUint32(20,body.length,true);w.setUint32(24,body.length,true);w.setUint16(28,path.length,true);w.setUint32(42,offset,true);
+    chunks.push(l,path,body);central.push(c,path);offset+=l.length+path.length+body.length;
+  }
+  const dir=join(central),[end,v]=header(22);
+  v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,dir.length,true);v.setUint32(16,offset,true);
+  return join([...chunks,dir,end]);
+}

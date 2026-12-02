@@ -18,7 +18,7 @@ The community home for [Canvas](https://github.com/Nyx-Asteria/Canvas): discover
 
 ## Our direction
 
-- One universal icon per app is enough; day and night alternatives are optional.
+- Every replacement icon is a 99 × 99 PNG. One universal icon per app is enough; day and night alternatives are optional.
 - Canvas generates disabled artwork at runtime.
 - A pack can replace as little as one icon or every supported icon; omitted apps retain their original artwork.
 - We recommend customizing mod icons alongside factory apps for a consistent launcher.

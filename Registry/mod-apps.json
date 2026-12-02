@@ -1,5 +1,56 @@
 {
   "registryVersion": 0,
   "status": "draft",
-  "applications": []
+  "scope": "Seven exact package identifiers in legacy Canvas RC13; rewrite mapping unverified.",
+  "applications": [
+    {
+      "id": "hmgapi.app",
+      "name": "HMG-API",
+      "category": "mods",
+      "required": false,
+      "mappingStatus": "legacy-registry"
+    },
+    {
+      "id": "dev.lemoyne.tiles",
+      "name": "Tile Manager",
+      "category": "mods",
+      "required": false,
+      "mappingStatus": "legacy-registry"
+    },
+    {
+      "id": "com.nemesis.manager",
+      "name": "NEMESIS",
+      "category": "mods",
+      "required": false,
+      "mappingStatus": "legacy-registry"
+    },
+    {
+      "id": "dev.lemoyne.comfort",
+      "name": "Comfort",
+      "category": "mods",
+      "required": false,
+      "mappingStatus": "legacy-registry"
+    },
+    {
+      "id": "com.deflight.buttonmapper",
+      "name": "Button Mapper",
+      "category": "mods",
+      "required": false,
+      "mappingStatus": "legacy-registry"
+    },
+    {
+      "id": "dev.lemoyne.brakeindicator",
+      "name": "Brake Indicator",
+      "category": "mods",
+      "required": false,
+      "mappingStatus": "legacy-registry"
+    },
+    {
+      "id": "com.deflight.lightstudio",
+      "name": "Light Studio",
+      "category": "mods",
+      "required": false,
+      "mappingStatus": "legacy-registry"
+    }
+  ]
 }

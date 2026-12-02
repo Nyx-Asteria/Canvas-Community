@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "width": 99,
+  "height": 99,
+  "format": "png",
+  "variants": [
+    "Icon.png",
+    "IconDay.png",
+    "IconNight.png"
+  ],
+  "fallback": {
+    "kia": [
+      "Icon.png",
+      "IconNight.png",
+      "IconDay.png"
+    ],
+    "day": [
+      "IconDay.png",
+      "Icon.png",
+      "IconNight.png"
+    ],
+    "night": [
+      "IconNight.png",
+      "Icon.png",
+      "IconDay.png"
+    ]
+  },
+  "disabled": {
+    "generated": true,
+    "algorithm": "grayscale",
+    "previewOpacity": 0.65,
+    "finalOpacityVerified": false
+  },
+  "minimumIcons": 1
+}

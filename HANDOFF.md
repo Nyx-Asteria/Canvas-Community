@@ -1,3 +1,9 @@
+## 2026-12-01 — icon output standard
+
+Owner requires 99 × 99 PNGs for every icon variant, factory and mod. Source images may be resized with aspect-preserving transparent padding. Added machine-readable icon policy and seven legacy RC13 mod package names; no claims of new runtime mapping. Disabled preview opacity provisional. Added dependency-free ZIP writer, appearance resolver and manifest validation primitives with Node regression tests. Next: browser UI, gallery build and Pages workflow. No Canvas runtime change.
+
+---
+
 ## 2026-12-01 — artwork catalog and bundled defaults
 
 Owner approved the exact 46-item Kia candidate list and one-icon minimum. Populated draft factory registry with 46 stable PascalCase directory identifiers, five categories, no required entries and no asserted runtime mappings. All variants optional per app subject to at least one valid replacement across a pack. Missing apps retain OEM/original art. Pack Studio must permit sparse packs. Built-in Kia and Hyundai styled ZIPs will be created through Pack Studio and bundled in Canvas using the same pack engine; restore factory appearance by disabling overrides. No artwork or runtime changes, no verified Hyundai registry yet. Mod registry still pending. Next: implement the builder from this registry and verify actual mappings from firmware evidence; coordinate Canvas separately.
