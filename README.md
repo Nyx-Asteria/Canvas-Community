@@ -40,6 +40,6 @@ After GitHub Pages is enabled for GitHub Actions, the intended URL is https://ny
 5. ZIP export, PR templates and automated submission checks.
 6. Optional in-car catalog integration after compatibility and safety validation.
 
-Read the [contribution guide](CONTRIBUTING.md) before submitting anything. Only publish artwork that you have permission to redistribute. Private firmware captures, OEM resource dumps, signing material and vehicle logs do not belong here.
+Read the [step-by-step submission guide](Documentation/SUBMITTING.md) and [artwork rights policy](Documentation/ARTWORK_RIGHTS.md) before uploading anything. Only publish artwork that you have permission to redistribute. Private firmware captures, OEM resource dumps, signing material and vehicle logs do not belong here.
 
 Canvas runtime and community website are separate projects. Changes to the draft format must be coordinated with Canvas before a stable schema is declared.

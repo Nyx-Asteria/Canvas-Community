@@ -1,3 +1,9 @@
+## 2026-12-02 — first submission lessons
+
+Documented exact browser upload workflow: from IconPacks upload only the inner pack-id folder, not outer IconPacks; preserve inner pack ZIP and paste PR description separately. Technical checks and independent rights review are distinct. OEM artwork and variants are not accepted for public redistribution without a suitable rights basis; stock restoration should use existing OEM resources. No gallery content merged or PR history rewritten in this docs change.
+
+---
+
 ## 2026-12-02 — unified appearance adjustment UI
 
 Owner reported hue sliders did not apply as expected and requested them alongside other controls. Removed separated hue sliders; target Day/Night selects independent saved hue, brightness, saturation and contrast presets. Input previews actual transformed pixels across the launcher via debounce and stale-result guard, plus selected-icon preview; toggle off to see saved artwork. Single apply and bulk apply use the same presets; bulk snapshots both, preserves existing variants unless replacement selected. Draft migration retains old hue settings and artwork; universal PNG untouched. Added preset migration/clamping regression tests and verified literal UI references. Browser/CI/deployment validation pending.
