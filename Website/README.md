@@ -1,11 +1,12 @@
 # Canvas Community website
 
-Planned static GitHub Pages site, with no server-side account system.
+Initial static implementation: Home, Icon Packs, Wallpapers, Pack Studio and Developers. Run from repository root:
 
-- Home: introduction and link to Canvas.
-- Icon Packs: searchable gallery and ZIP downloads.
-- Wallpapers: gallery and compatible display filters.
-- Pack Studio: upload, import, preview, day/night generation, validation and PR-ready ZIP export.
-- Developers: shared registry, schema and contribution docs.
+```
+python tools/build_site.py
+python -m http.server 8000 --directory _site
+```
 
-Use the generated catalog and shared registry as data sources; do not maintain a duplicate hardcoded app list. The site will be deployed only when the initial implementation and build workflow are ready.
+Open http://localhost:8000/#studio. Delete or choose a new output directory before rebuilding. The build copies the shared registry, documentation and approved gallery files into the static site and generates catalog.json. GitHub Pages must be configured to use GitHub Actions in repository Settings > Pages. No server-side backend.
+
+The site uses local browser image processing, IndexedDB drafts and a dependency-free ZIP writer. Gallery content is currently empty. Preview layout and disabled opacity are illustrative. Browser integration and deployment need verification.

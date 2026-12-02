@@ -1,3 +1,9 @@
+## 2026-12-01 — first website and Pack Studio implementation
+
+Implemented static navigation, galleries with generated catalog, registry-driven picker, single-image uploads/drag-drop, transparent 99x99 normalization, day/night filters, disabled previews, local IndexedDB draft, custom mod IDs, metadata checks, ZIP and submission bundle export. Added static site build, structural PNG/ZIP submission validation and Pages workflow. Owner supplied 60 exact historical launcher filenames plus disabled folder; preserved filename-only evidence separately, no assets or assumed mappings. Current registry 46 factory + seven mod candidates; additional OEM candidates pending review. Existing ZIP import and bulk OEM mapping pending, no verified live Pages deployment, browser/device testing or stable runtime schema. GitHub Pages source must be set to Actions by owner if not already configured. No Canvas repo changes. Use latest source; CI and local browser smoke checks pending at commit time.
+
+---
+
 ## 2026-12-01 — icon output standard
 
 Owner requires 99 × 99 PNGs for every icon variant, factory and mod. Source images may be resized with aspect-preserving transparent padding. Added machine-readable icon policy and seven legacy RC13 mod package names; no claims of new runtime mapping. Disabled preview opacity provisional. Added dependency-free ZIP writer, appearance resolver and manifest validation primitives with Node regression tests. Next: browser UI, gallery build and Pages workflow. No Canvas runtime change.

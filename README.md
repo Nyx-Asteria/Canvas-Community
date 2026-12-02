@@ -4,7 +4,11 @@
 
 The community home for [Canvas](https://github.com/Nyx-Asteria/Canvas): discover, create, preview and share icon packs and wallpapers for Hyundai and Kia infotainment systems.
 
-> Foundation in development. The pack specification is a draft, not an installable-format compatibility guarantee. No community downloads or live website have been published yet.
+> Development preview: the website and first Pack Studio implementation are in source. The format is still a draft; no verified live deployment or runtime compatibility yet.
+
+## Try Pack Studio
+
+After GitHub Pages is enabled for GitHub Actions, the intended URL is https://nyx-asteria.github.io/Canvas-Community/. To run locally, use `python tools/build_site.py` followed by `python -m http.server 8000 --directory _site`, then open http://localhost:8000/#studio. The output directory must be absent before rebuilding.
 
 ## Explore the project
 

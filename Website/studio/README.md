@@ -1,5 +1,5 @@
 # Pack Studio
 
-First implementation in progress. Shared icon-policy.json defines dimensions, filenames and appearance fallback; engine exports 99 × 99 PNGs.
+Initial implementation: 46 factory candidates and seven legacy mod targets from the shared registry, additional mod package identifiers, per-app universal/day/night upload or drag and drop, aspect-preserving 99 × 99 PNG normalization, day/night filters, disabled previews, local draft saving, metadata checks, pack ZIP, PR bundle and PR description export. One icon is sufficient. No upload to a server occurs.
 
-The initial factory picker is driven by the 46-item draft registry. Display every candidate, including equipment/region-dependent entries, without implying it is available on the user's vehicle. A single valid icon enables export; coverage is informational. No mandatory app checklist. Built-in Canvas packs use this same export path.
+Existing ZIP import, bulk filename mapping and final device-specific mapping/disabled styling are not implemented. Browser tests and actual Canvas installation validation pending. Built-in packs use the same exported pack ZIP.
