@@ -1,3 +1,9 @@
+## 2026-12-03: approved six-output artwork workflow (docs only)
+
+One upload will produce six transparent 99 × 99 PNGs: Kia normal/disabled at 84 px, Hyundai Day normal/disabled at 56 px, and Hyundai Night normal/disabled at 56 px. Render directly from the original glyph and preserve aspect ratio. Only the three normal variants (`Icon.png`, `IconDay.png`, `IconNight.png`) transfer into the Canvas pack. Canvas generates runtime disabled art and any Hyundai backplate remains launcher-owned. No schema change. The new mode is planned; the existing two-/four-output workflow remains live. See [the Icon Studio development handoff](DEVELOPMENT_HANDOFF.md) for implementation and acceptance criteria.
+
+---
+
 ## 2026-12-02 — bundled artwork baseline and multi-entry mod paths
 
 Owner identified 30 factory artwork folders as the default-pack scope. Keep 46 factory candidates total; mark 30 bundledDefault and 16 optional extras. Seven legacy mods plus Engineering and Dealer entries from exact 1.0 manifest yield 39 default targets and 55 full candidates. Recorded design audit (11 keep, 12 rework, 16 new). Studio defaults to baseline filter; full registry/export retained. Added entry-specific Mods/<mod-id>/<launcher-entry-id>/Icon*.png alongside legacy paths and matched Python validator/test coverage. Engineering and Dealer target same package but distinct launcher IDs/activities. Canvas runtime identity lookup not verified or modified. No OEM artwork or PR merges. CI/deployment pending at commit time.
